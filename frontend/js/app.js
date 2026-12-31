@@ -70,6 +70,25 @@ function setAuth(token, user, remember = true) {
   renderShell();
 }
 
+function openAuthScreen(tab = 'login') {
+  $('landing-page').classList.add('hidden');
+  $('app-shell').classList.add('hidden');
+  $('auth-screen').classList.remove('hidden');
+  const isLogin = tab === 'login';
+  document.querySelectorAll('.auth-tab').forEach((t) => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  $('login-form').classList.toggle('hidden', !isLogin);
+  $('register-form').classList.toggle('hidden', isLogin);
+  $('auth-error').classList.add('hidden');
+}
+
+function showLandingPage() {
+  $('auth-screen').classList.add('hidden');
+  $('app-shell').classList.add('hidden');
+  $('landing-page').classList.remove('hidden');
+}
+
 function logout() {
   state.token = '';
   state.user = null;
@@ -77,8 +96,7 @@ function logout() {
   localStorage.removeItem('drillora_user');
   sessionStorage.removeItem('drillora_token');
   sessionStorage.removeItem('drillora_user');
-  $('app-shell').classList.add('hidden');
-  $('auth-screen').classList.remove('hidden');
+  showLandingPage();
 }
 
 async function checkHealth() {
@@ -364,6 +382,7 @@ async function toggleAlert(id) {
 }
 
 function renderShell() {
+  $('landing-page').classList.add('hidden');
   $('auth-screen').classList.add('hidden');
   $('app-shell').classList.remove('hidden');
   if (state.user) {
@@ -381,6 +400,12 @@ function closeModal(id) { $(id).classList.add('hidden'); }
 
 // Event listeners
 document.addEventListener('DOMContentLoaded', () => {
+  // Landing page auth triggers
+  document.querySelectorAll('[data-open-auth]').forEach((btn) => {
+    btn.addEventListener('click', () => openAuthScreen(btn.dataset.openAuth));
+  });
+  $('back-to-home').addEventListener('click', showLandingPage);
+
   // Auth tabs
   document.querySelectorAll('.auth-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
