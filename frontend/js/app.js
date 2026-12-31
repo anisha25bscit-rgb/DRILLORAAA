@@ -1,6 +1,6 @@
 const state = {
-  token: localStorage.getItem('drillora_token') || '',
-  user: JSON.parse(localStorage.getItem('drillora_user') || 'null'),
+  token: localStorage.getItem('drillora_token') || sessionStorage.getItem('drillora_token') || '',
+  user: JSON.parse(localStorage.getItem('drillora_user') || sessionStorage.getItem('drillora_user') || 'null'),
   view: 'dashboard',
 };
 
@@ -57,11 +57,16 @@ async function api(path, options = {}) {
   return data;
 }
 
-function setAuth(token, user) {
+function setAuth(token, user, remember = true) {
   state.token = token;
   state.user = user;
-  localStorage.setItem('drillora_token', token);
-  localStorage.setItem('drillora_user', JSON.stringify(user));
+  localStorage.removeItem('drillora_token');
+  localStorage.removeItem('drillora_user');
+  sessionStorage.removeItem('drillora_token');
+  sessionStorage.removeItem('drillora_user');
+  const storage = remember ? localStorage : sessionStorage;
+  storage.setItem('drillora_token', token);
+  storage.setItem('drillora_user', JSON.stringify(user));
   renderShell();
 }
 
@@ -70,6 +75,8 @@ function logout() {
   state.user = null;
   localStorage.removeItem('drillora_token');
   localStorage.removeItem('drillora_user');
+  sessionStorage.removeItem('drillora_token');
+  sessionStorage.removeItem('drillora_user');
   $('app-shell').classList.add('hidden');
   $('auth-screen').classList.remove('hidden');
 }
@@ -389,25 +396,71 @@ document.addEventListener('DOMContentLoaded', () => {
   $('fill-demo').addEventListener('click', () => {
     $('login-email').value = 'demo@drillora.org';
     $('login-password').value = 'password123';
+    $('login-email').classList.remove('is-invalid');
+    $('login-password').classList.remove('is-invalid');
+    $('login-email-error').classList.add('hidden');
+    $('login-password-error').classList.add('hidden');
   });
+
+  // Toggle login password visibility
+  $('toggle-login-password').addEventListener('click', () => {
+    const pwd = $('login-password');
+    const showing = pwd.type === 'text';
+    pwd.type = showing ? 'password' : 'text';
+    $('toggle-login-password').setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  });
+
+  const validateLoginField = (id, errorId, validator) => {
+    const input = $(id);
+    const errEl = $(errorId);
+    const msg = validator(input.value.trim());
+    if (msg) {
+      input.classList.add('is-invalid');
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+      return false;
+    }
+    input.classList.remove('is-invalid');
+    errEl.classList.add('hidden');
+    return true;
+  };
+
+  const emailCheck = (v) => (!v ? 'Email address is required.' : !/^\S+@\S+\.\S+$/.test(v) ? 'Please enter a valid email address.' : '');
+  const passwordCheck = (v) => (!v ? 'Password is required.' : v.length < 6 ? 'Password must be at least 6 characters.' : '');
+
+  $('login-email').addEventListener('input', () => validateLoginField('login-email', 'login-email-error', emailCheck));
+  $('login-password').addEventListener('input', () => validateLoginField('login-password', 'login-password-error', passwordCheck));
 
   // Login
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('auth-error').classList.add('hidden');
+
+    const okEmail = validateLoginField('login-email', 'login-email-error', emailCheck);
+    const okPwd = validateLoginField('login-password', 'login-password-error', passwordCheck);
+    if (!okEmail || !okPwd) return;
+
+    const btn = $('login-submit-btn');
+    const label = btn.querySelector('span');
+    btn.disabled = true;
+    label.textContent = 'Signing in...';
+
     try {
       const data = await api('/auth/login', {
         method: 'POST',
         body: JSON.stringify({
-          email: $('login-email').value,
+          email: $('login-email').value.trim(),
           password: $('login-password').value,
         }),
       });
-      setAuth(data.token, data.user);
+      setAuth(data.token, data.user, $('remember-me').checked);
       toast(`Welcome back, ${data.user.name}!`);
     } catch (err) {
       $('auth-error').textContent = err.message;
       $('auth-error').classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      label.textContent = 'Sign In to Drillora';
     }
   });
 
