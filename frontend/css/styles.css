@@ -1175,6 +1175,61 @@ input:focus, select:focus, textarea:focus {
   color: var(--muted);
 }
 
+/* Fire Safety Guide */
+.fire-pass-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.fire-pass-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid #ef4444;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.fire-pass-card:hover,
+.fire-pass-card.active {
+  transform: translateY(-2px);
+  border-color: #ef4444;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.14), var(--surface) 60%);
+}
+
+.pass-letter {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.fire-info-card {
+  border-top: 3px solid rgba(239, 68, 68, 0.65);
+}
+
+@media (max-width: 960px) {
+  .fire-pass-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .fire-pass-grid { grid-template-columns: 1fr; }
+}
+
 .list-stack {
   display: flex;
   flex-direction: column;

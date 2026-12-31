@@ -12,6 +12,7 @@ const VIEW_META = {
   categories: { title: 'Disaster Categories', subtitle: 'Colourful preparedness guides for major hazards' },
   'flood-guide': { title: 'Flood Safety Guide', subtitle: 'Before, During & After safety instructions backed by MongoDB' },
   'quake-guide': { title: 'Earthquake Safety Guide', subtitle: 'Drop, Cover, Hold On & interactive readiness checklist' },
+  'fire-guide': { title: 'Fire Safety Guide', subtitle: 'Prevention tips, P.A.S.S. method & evacuation procedures' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
@@ -718,6 +719,13 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-qtab]').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       renderQuakeGuide();
+    });
+  });
+
+  document.querySelectorAll('[data-pass]').forEach((card) => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('[data-pass]').forEach((c) => c.classList.remove('active'));
+      card.classList.add('active');
     });
   });
   document.querySelectorAll('[data-close]').forEach((btn) => {

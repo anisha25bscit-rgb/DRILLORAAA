@@ -331,6 +331,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2 12 6 12 9 4 13 20 16 12 22 12"/></svg>
           <span>Earthquake Guide</span>
         </button>
+        <button class="nav-item" data-view="fire-guide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3.5 2-5-1 1-1.5 2-1.5 3.5C8.5 7 10.5 4.5 12 2z"/></svg>
+          <span>Fire Safety Guide</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -675,6 +679,66 @@
             <button type="button" class="auth-tab" data-qtab="after">After</button>
           </div>
           <div id="quake-checklist" class="list-stack compact"></div>
+        </div>
+      </section>
+
+      <section id="view-fire-guide" class="view-section hidden">
+        <div class="section-actions">
+          <p class="muted">Prevent fires, act quickly with <strong>P.A.S.S.</strong>, and evacuate safely. In an emergency, dial <strong>101</strong>.</p>
+          <button type="button" class="btn btn-secondary" onclick="filterByCategory('fire')">View Fire Incidents</button>
+        </div>
+
+        <div class="fire-pass-grid">
+          <button type="button" class="fire-pass-card active" data-pass="P">
+            <span class="pass-letter">P</span>
+            <strong>Pull</strong>
+            <span class="muted">Pull the safety pin at the top of the extinguisher.</span>
+          </button>
+          <button type="button" class="fire-pass-card" data-pass="A">
+            <span class="pass-letter">A</span>
+            <strong>Aim</strong>
+            <span class="muted">Aim the nozzle low at the base of the fire.</span>
+          </button>
+          <button type="button" class="fire-pass-card" data-pass="S">
+            <span class="pass-letter">S</span>
+            <strong>Squeeze</strong>
+            <span class="muted">Squeeze the lever slowly and evenly.</span>
+          </button>
+          <button type="button" class="fire-pass-card" data-pass="SW">
+            <span class="pass-letter">S</span>
+            <strong>Sweep</strong>
+            <span class="muted">Sweep side to side until the fire is completely out.</span>
+          </button>
+        </div>
+
+        <div class="cards-grid three-col" style="margin-top:18px">
+          <div class="card fire-info-card">
+            <h3>Fire Prevention Tips</h3>
+            <ul class="checklist" style="margin-top:0">
+              <li>Never leave cooking stoves or open flames unattended.</li>
+              <li>Inspect electrical cords and avoid overloading power strips.</li>
+              <li>Test smoke alarms monthly and replace batteries every year.</li>
+              <li>Store flammable liquids away from heat sources.</li>
+            </ul>
+          </div>
+          <div class="card fire-info-card">
+            <h3>Evacuation Instructions</h3>
+            <ul class="checklist" style="margin-top:0">
+              <li>Sound the nearest alarm and shout to alert others.</li>
+              <li>Stay low to the floor to avoid breathing toxic smoke.</li>
+              <li>Feel doors with the back of your hand before opening.</li>
+              <li>Always use stairs — never take an elevator during a fire.</li>
+            </ul>
+          </div>
+          <div class="card fire-info-card">
+            <h3>Emergency Procedures</h3>
+            <ul class="checklist" style="margin-top:0">
+              <li><strong>Stop, Drop, and Roll</strong> if clothing catches fire.</li>
+              <li>Call <strong>101</strong> (Fire &amp; Rescue) or <strong>112</strong> immediately.</li>
+              <li>Meet at the designated outdoor assembly point.</li>
+              <li>Never re-enter the building until cleared by firefighters.</li>
+            </ul>
+          </div>
         </div>
       </section>
 
