@@ -17,6 +17,7 @@ const VIEW_META = {
   drills: { title: 'Disaster Drill Planner', subtitle: 'Schedule mock drills, locations, dates & participants' },
   training: { title: 'Drill Instructions', subtitle: 'Step-by-step interactive training with progress tracking' },
   checklist: { title: 'Safety Checklist', subtitle: 'Track your emergency supplies, first-aid kit, water & flashlights' },
+  activity: { title: 'Activity Tracker', subtitle: 'Upcoming, ongoing, and completed drills with history' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
@@ -148,6 +149,7 @@ async function loadCurrentView() {
     else if (state.view === 'drills') await loadDrills();
     else if (state.view === 'training') renderTrainingSteps();
     else if (state.view === 'checklist') renderSafetyChecklist();
+    else if (state.view === 'activity') await loadActivityTracker();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -690,6 +692,97 @@ function toggleKitItem(key) {
   kitChecked[key] = !kitChecked[key];
   localStorage.setItem('drillora_kit_checks', JSON.stringify(kitChecked));
   renderSafetyChecklist();
+}
+
+async function loadActivityTracker() {
+  const [drillsRes, incRes] = await Promise.all([
+    api('/drills').catch(() => ({ drills: [] })),
+    api('/incidents').catch(() => ({ incidents: [] })),
+  ]);
+  const drills = drillsRes.drills || [];
+  const upcoming = drills.filter((d) => d.status === 'scheduled');
+  const ongoing = drills.filter((d) => d.status === 'in_progress');
+  const completed = drills.filter((d) => d.status === 'completed');
+  const total = Math.max(1, drills.length);
+  const compPct = drills.length ? Math.round((completed.length / total) * 100) : 0;
+
+  $('activity-kpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Upcoming Drills</div>
+      <div class="kpi-value">${upcoming.length}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round((upcoming.length / total) * 100)}%;background:#3b82f6"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ongoing Drills</div>
+      <div class="kpi-value">${ongoing.length}</div>
+      <div class="progress-track"><div class="progress-fill warn" style="width:${Math.round((ongoing.length / total) * 100)}%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Completed Drills</div>
+      <div class="kpi-value">${completed.length}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${compPct}%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Drill Completion Rate</div>
+      <div class="kpi-value">${compPct}%</div>
+      <div class="kpi-meta">${drills.length} total scheduled drills</div>
+    </div>
+  `;
+
+  $('act-up-count').textContent = upcoming.length;
+  $('act-on-count').textContent = ongoing.length;
+  $('act-done-count').textContent = completed.length;
+
+  const renderGroup = (list, emptyText) =>
+    list.length
+      ? list
+          .map(
+            (d) => `
+        <div class="item-card">
+          <div class="item-title" style="font-size:0.9rem">${escapeHtml(d.title)}</div>
+          <div class="muted" style="font-size:0.78rem;margin-top:4px">${escapeHtml(d.date)} • ${escapeHtml(d.location)}</div>
+        </div>`
+          )
+          .join('')
+      : `<div class="empty-state">${emptyText}</div>`;
+
+  $('act-upcoming').innerHTML = renderGroup(upcoming, 'No upcoming drills.');
+  $('act-ongoing').innerHTML = renderGroup(ongoing, 'No ongoing drills.');
+  $('act-completed').innerHTML = renderGroup(completed, 'No completed drills yet.');
+
+  const history = [
+    ...drills.map((d) => ({
+      title: `Drill: ${d.title}`,
+      meta: `${d.status.replace('_', ' ')} • ${d.location}`,
+      time: d.updatedAt || d.createdAt,
+      badge: d.status === 'completed' ? 'badge-low' : 'badge-info',
+      label: d.status.replace('_', ' '),
+    })),
+    ...(incRes.incidents || []).slice(0, 5).map((i) => ({
+      title: `Incident: ${i.title}`,
+      meta: `${i.type} • ${i.location}`,
+      time: i.createdAt,
+      badge: `badge-${i.severity}`,
+      label: i.severity,
+    })),
+  ]
+    .sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0))
+    .slice(0, 8);
+
+  $('activity-history').innerHTML = history.length
+    ? history
+        .map(
+          (h) => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title" style="font-size:0.9rem">${escapeHtml(h.title)}</div>
+          <span class="badge ${h.badge}">${escapeHtml(h.label)}</span>
+        </div>
+        <div class="muted" style="font-size:0.78rem">${escapeHtml(h.meta)} • ${formatDate(h.time)}</div>
+      </div>`
+        )
+        .join('')
+    : '<div class="empty-state">No activity recorded yet.</div>';
 }
 
 async function toggleAlert(id) {

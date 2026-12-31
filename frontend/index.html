@@ -351,6 +351,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Safety Checklist</span>
         </button>
+        <button class="nav-item" data-view="activity">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Activity Tracker</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -860,6 +864,28 @@
           <button type="button" class="auth-tab" data-kit-cat="power">Tools &amp; Power</button>
         </div>
         <div id="kit-categories-grid" class="cards-grid two-col"></div>
+      </section>
+
+      <section id="view-activity" class="view-section hidden">
+        <div class="kpi-grid" id="activity-kpis"></div>
+        <div class="cards-grid three-col" style="margin-bottom:18px">
+          <div class="card">
+            <div class="card-header"><h3>Upcoming Drills</h3><span id="act-up-count" class="badge badge-info">0</span></div>
+            <div id="act-upcoming" class="list-stack compact"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Ongoing Drills</h3><span id="act-on-count" class="badge badge-warning">0</span></div>
+            <div id="act-ongoing" class="list-stack compact"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Completed Drills</h3><span id="act-done-count" class="badge badge-low">0</span></div>
+            <div id="act-completed" class="list-stack compact"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Recent Activity History</h3></div>
+          <div id="activity-history" class="list-stack compact"></div>
+        </div>
       </section>
 
       <section id="view-shelters" class="view-section hidden">
