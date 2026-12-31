@@ -20,6 +20,7 @@ const VIEW_META = {
   checklist: { title: 'Safety Checklist', subtitle: 'Track your emergency supplies, first-aid kit, water & flashlights' },
   activity: { title: 'Activity Tracker', subtitle: 'Upcoming, ongoing, and completed drills with history' },
   admin: { title: 'Admin Dashboard', subtitle: 'Manage users, incidents, drills, shelters & emergency alerts' },
+  reports: { title: 'Progress Report', subtitle: 'Charts, statistics, completed checklists & performance tracking' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Emergency Contacts', subtitle: 'Clickable phone numbers for ambulance, police, fire & hospitals' },
@@ -154,6 +155,7 @@ async function loadCurrentView() {
     else if (state.view === 'checklist') renderSafetyChecklist();
     else if (state.view === 'activity') await loadActivityTracker();
     else if (state.view === 'admin') await loadAdminPanel();
+    else if (state.view === 'reports') await loadProgressReport();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -894,6 +896,59 @@ async function deleteAdminUser(id) {
   } catch (err) {
     toast(err.message, 'error');
   }
+}
+
+async function loadProgressReport() {
+  const drillsRes = await api('/drills').catch(() => ({ drills: [] }));
+  const drills = drillsRes.drills || [];
+  const totalParticipants = drills.reduce((s, d) => s + (d.participants || 0), 0);
+  const completedDrills = drills.filter((d) => d.status === 'completed').length;
+  const drillPct = drills.length ? Math.round((completedDrills / drills.length) * 100) : 0;
+
+  const kitTotal = SAFETY_KIT_CATEGORIES.reduce((s, c) => s + c.items.length, 0);
+  const kitDone = Object.values(kitChecked).filter(Boolean).length;
+  const kitPct = kitTotal ? Math.round((kitDone / kitTotal) * 100) : 0;
+
+  const quakeTotal = Object.values(QUAKE_TASKS).reduce((s, a) => s + a.length, 0);
+  const quakeDone = Object.values(quakeChecked).filter(Boolean).length;
+  const quakePct = quakeTotal ? Math.round((quakeDone / quakeTotal) * 100) : 0;
+
+  const trainDone = TRAINING_STEPS.filter((s) => trainingDone[s.id]).length;
+  const trainPct = Math.round((trainDone / TRAINING_STEPS.length) * 100);
+
+  const overall = Math.round((kitPct + quakePct + trainPct + drillPct) / 4);
+  const tier = overall >= 80 ? 'Preparedness Champion' : overall >= 50 ? 'Active Responder' : 'Getting Started';
+
+  $('report-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Overall Readiness</div><div class="kpi-value">${overall}%</div><div class="kpi-meta">${tier}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Checklists Completed</div><div class="kpi-value">${kitDone + quakeDone}/${kitTotal + quakeTotal}</div><div class="kpi-meta">Kit &amp; Earthquake prep</div></div>
+    <div class="kpi-card"><div class="kpi-label">Drill Participants</div><div class="kpi-value">${totalParticipants}</div><div class="kpi-meta">Across ${drills.length} drills</div></div>
+    <div class="kpi-card"><div class="kpi-label">Training Steps</div><div class="kpi-value">${trainDone}/${TRAINING_STEPS.length}</div><div class="kpi-meta">${trainPct}% completed</div></div>
+  `;
+
+  $('report-tier-badge').textContent = tier;
+  $('report-bars').innerHTML = [
+    { label: 'Safety Kit', pct: kitPct, color: '#10b981' },
+    { label: 'Quake Prep', pct: quakePct, color: '#f59e0b' },
+    { label: 'Training', pct: trainPct, color: '#3b82f6' },
+    { label: 'Drills', pct: drillPct, color: '#f97316' },
+  ]
+    .map(
+      (b) => `
+      <div class="bar-row" style="grid-template-columns:96px 1fr 44px">
+        <span style="color:#cbd5e1">${b.label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%;background:${b.color}"></div></div>
+        <strong style="text-align:right">${b.pct}%</strong>
+      </div>`
+    )
+    .join('');
+
+  $('report-summary').innerHTML = `
+    <div class="item-card"><div class="item-title">Safety Kit Checklist</div><div class="muted">${kitDone} of ${kitTotal} essential items packed (${kitPct}%).</div></div>
+    <div class="item-card"><div class="item-title">Earthquake Readiness</div><div class="muted">${quakeDone} of ${quakeTotal} checklist steps completed (${quakePct}%).</div></div>
+    <div class="item-card"><div class="item-title">Drill Training</div><div class="muted">${trainDone} of ${TRAINING_STEPS.length} training modules finished (${trainPct}%).</div></div>
+    <div class="item-card"><div class="item-title">Scheduled Drills</div><div class="muted">${completedDrills} of ${drills.length} drills marked completed (${totalParticipants} total participants).</div></div>
+  `;
 }
 
 async function toggleAlert(id) {
