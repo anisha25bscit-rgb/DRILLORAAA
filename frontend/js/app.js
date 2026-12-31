@@ -19,6 +19,7 @@ const VIEW_META = {
   training: { title: 'Drill Instructions', subtitle: 'Step-by-step interactive training with progress tracking' },
   checklist: { title: 'Safety Checklist', subtitle: 'Track your emergency supplies, first-aid kit, water & flashlights' },
   activity: { title: 'Activity Tracker', subtitle: 'Upcoming, ongoing, and completed drills with history' },
+  admin: { title: 'Admin Dashboard', subtitle: 'Manage users, incidents, drills, shelters & emergency alerts' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Emergency Contacts', subtitle: 'Clickable phone numbers for ambulance, police, fire & hospitals' },
@@ -152,6 +153,7 @@ async function loadCurrentView() {
     else if (state.view === 'training') renderTrainingSteps();
     else if (state.view === 'checklist') renderSafetyChecklist();
     else if (state.view === 'activity') await loadActivityTracker();
+    else if (state.view === 'admin') await loadAdminPanel();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -840,6 +842,60 @@ async function loadActivityTracker() {
     : '<div class="empty-state">No activity recorded yet.</div>';
 }
 
+async function loadAdminPanel() {
+  const data = await api('/admin/overview');
+  const c = data.counts || {};
+  $('admin-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Registered Users</div><div class="kpi-value">${c.users || 0}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Disaster Incidents</div><div class="kpi-value">${c.incidents || 0}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Scheduled Drills</div><div class="kpi-value">${c.drills || 0}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Alerts Broadcast</div><div class="kpi-value">${c.alerts || 0}</div></div>
+  `;
+
+  const users = data.users || [];
+  $('admin-users-list').innerHTML = users.length
+    ? users
+        .map(
+          (u) => `
+      <div class="item-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div class="item-title" style="font-size:0.92rem">${escapeHtml(u.name)}</div>
+          <div class="muted" style="font-size:0.8rem">${escapeHtml(u.email)} ${u.phone ? `• ${escapeHtml(u.phone)}` : ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <select class="btn-sm" style="width:auto" onchange="updateUserRole('${u._id}', this.value)">
+            ${['citizen', 'responder', 'coordinator']
+              .map((r) => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`)
+              .join('')}
+          </select>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteAdminUser('${u._id}')">Delete</button>
+        </div>
+      </div>`
+        )
+        .join('')
+    : '<div class="empty-state">No users found in MongoDB.</div>';
+}
+
+async function updateUserRole(id, role) {
+  try {
+    await api(`/admin/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role }) });
+    toast('User role updated');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function deleteAdminUser(id) {
+  if (!confirm('Delete this user account?')) return;
+  try {
+    await api(`/admin/users/${id}`, { method: 'DELETE' });
+    toast('User deleted');
+    loadAdminPanel();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -1246,6 +1302,8 @@ window.deleteIncident = deleteIncident;
 window.adjustOccupancy = adjustOccupancy;
 window.toggleAlert = toggleAlert;
 window.deleteAlert = deleteAlert;
+window.updateUserRole = updateUserRole;
+window.deleteAdminUser = deleteAdminUser;
 window.deleteFloodTip = deleteFloodTip;
 window.toggleQuakeCheck = toggleQuakeCheck;
 window.updateDrillStatus = updateDrillStatus;

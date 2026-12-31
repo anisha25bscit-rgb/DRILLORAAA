@@ -359,6 +359,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span>Activity Tracker</span>
         </button>
+        <button class="nav-item" data-view="admin">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Admin Panel</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -909,6 +913,29 @@
         <div class="card">
           <div class="card-header"><h3>Recent Activity History</h3></div>
           <div id="activity-history" class="list-stack compact"></div>
+        </div>
+      </section>
+
+      <section id="view-admin" class="view-section hidden">
+        <div class="kpi-grid" id="admin-kpis"></div>
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-header">
+            <h3>Quick Management Actions</h3>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button type="button" class="btn btn-secondary" onclick="switchView('incidents')">Manage Incidents</button>
+            <button type="button" class="btn btn-secondary" onclick="switchView('drills')">Manage Drills</button>
+            <button type="button" class="btn btn-secondary" onclick="switchView('alerts')">Manage Alerts</button>
+            <button type="button" class="btn btn-secondary" onclick="switchView('flood-guide')">Manage Flood Tips</button>
+            <button type="button" class="btn btn-secondary" onclick="switchView('shelters')">Manage Shelters</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Registered Users</h3>
+            <span class="muted" style="font-size:0.8rem">Backed by MongoDB</span>
+          </div>
+          <div id="admin-users-list" class="list-stack compact"></div>
         </div>
       </section>
 
