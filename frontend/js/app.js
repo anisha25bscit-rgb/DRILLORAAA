@@ -14,6 +14,7 @@ const VIEW_META = {
   'quake-guide': { title: 'Earthquake Safety Guide', subtitle: 'Drop, Cover, Hold On & interactive readiness checklist' },
   'fire-guide': { title: 'Fire Safety Guide', subtitle: 'Prevention tips, P.A.S.S. method & evacuation procedures' },
   'cyclone-guide': { title: 'Cyclone Safety Guide', subtitle: 'Warning signs, alert stages & coastal evacuation guidelines' },
+  drills: { title: 'Disaster Drill Planner', subtitle: 'Schedule mock drills, locations, dates & participants' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
@@ -142,6 +143,7 @@ async function loadCurrentView() {
     else if (state.view === 'alerts') await loadAlerts();
     else if (state.view === 'flood-guide') await loadFloodGuide();
     else if (state.view === 'quake-guide') renderQuakeGuide();
+    else if (state.view === 'drills') await loadDrills();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -499,6 +501,63 @@ function toggleQuakeCheck(key) {
   renderQuakeGuide();
 }
 
+async function loadDrills() {
+  const data = await api('/drills');
+  const drills = data.drills || [];
+  $('drills-grid').innerHTML = drills.length
+    ? drills
+        .map(
+          (d) => `
+      <div class="card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escapeHtml(d.title)}</div>
+            <div class="muted" style="font-size:0.8rem;text-transform:capitalize">${escapeHtml(d.type)} drill</div>
+          </div>
+          <span class="badge ${d.status === 'completed' ? 'badge-resolved' : d.status === 'cancelled' ? 'badge-critical' : 'badge-info'}">${escapeHtml(d.status.replace('_', ' '))}</span>
+        </div>
+        <div class="item-meta">
+          <span><strong>Date:</strong> ${escapeHtml(d.date)} ${escapeHtml(d.time || '')}</span>
+          <span><strong>Location:</strong> ${escapeHtml(d.location)}</span>
+          <span><strong>Participants:</strong> ${d.participants}</span>
+          <span><strong>By:</strong> ${escapeHtml(d.organizerName || 'Coordinator')}</span>
+        </div>
+        ${d.notes ? `<div class="muted" style="margin-top:8px;font-size:0.84rem">${escapeHtml(d.notes)}</div>` : ''}
+        <div class="card-actions">
+          <select class="btn-sm" style="width:auto" onchange="updateDrillStatus('${d._id}', this.value)">
+            ${['scheduled', 'in_progress', 'completed', 'cancelled']
+              .map((st) => `<option value="${st}" ${d.status === st ? 'selected' : ''}>${st.replace('_', ' ')}</option>`)
+              .join('')}
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="deleteDrill('${d._id}')">Delete</button>
+        </div>
+      </div>`
+        )
+        .join('')
+    : '<div class="card empty-state" style="grid-column:1/-1">No drills scheduled yet. Click "+ Schedule Drill" to plan one.</div>';
+}
+
+async function updateDrillStatus(id, status) {
+  try {
+    await api(`/drills/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    toast('Drill status updated');
+    loadDrills();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function deleteDrill(id) {
+  if (!confirm('Delete this scheduled drill?')) return;
+  try {
+    await api(`/drills/${id}`, { method: 'DELETE' });
+    toast('Drill deleted');
+    loadDrills();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -713,6 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('open-shelter-btn').addEventListener('click', () => openModal('modal-shelter'));
   $('open-alert-btn').addEventListener('click', () => openModal('modal-alert'));
   $('open-tip-btn').addEventListener('click', () => openModal('modal-tip'));
+  $('open-drill-btn').addEventListener('click', () => openModal('modal-drill'));
 
   document.querySelectorAll('[data-qtab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -832,6 +892,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Schedule Drill
+  $('drill-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/drills', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: $('dr-title').value.trim(),
+          type: $('dr-type').value,
+          date: $('dr-date').value,
+          time: $('dr-time').value,
+          location: $('dr-location').value.trim(),
+          participants: Number($('dr-participants').value) || 25,
+          notes: $('dr-notes').value.trim(),
+        }),
+      });
+      e.target.reset();
+      closeModal('modal-drill');
+      toast('Disaster drill scheduled');
+      loadDrills();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
   // Boot
   if (state.token && state.user) {
     renderShell();
@@ -851,3 +936,5 @@ window.adjustOccupancy = adjustOccupancy;
 window.toggleAlert = toggleAlert;
 window.deleteFloodTip = deleteFloodTip;
 window.toggleQuakeCheck = toggleQuakeCheck;
+window.updateDrillStatus = updateDrillStatus;
+window.deleteDrill = deleteDrill;

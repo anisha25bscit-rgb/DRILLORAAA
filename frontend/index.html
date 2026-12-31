@@ -339,6 +339,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
           <span>Cyclone Guide</span>
         </button>
+        <button class="nav-item" data-view="drills">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Drill Planner</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -797,6 +801,14 @@
         </div>
       </section>
 
+      <section id="view-drills" class="view-section hidden">
+        <div class="section-actions">
+          <p class="muted">Schedule mock evacuation drills, assign locations &amp; participants, and track completion in MongoDB.</p>
+          <button class="btn btn-primary" id="open-drill-btn">+ Schedule Drill</button>
+        </div>
+        <div id="drills-grid" class="cards-grid"></div>
+      </section>
+
       <section id="view-shelters" class="view-section hidden">
         <div class="section-actions">
           <p class="muted">Track real-time bed availability, supply hubs, and trauma centers.</p>
@@ -1033,6 +1045,61 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close="modal-tip">Cancel</button>
           <button type="submit" class="btn btn-primary">Save Tip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Schedule Drill -->
+  <div id="modal-drill" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Schedule Disaster Drill</h3>
+        <button class="close-btn" data-close="modal-drill">&times;</button>
+      </div>
+      <form id="drill-form" class="modal-form">
+        <div class="field">
+          <label for="dr-title">Drill Title</label>
+          <input id="dr-title" type="text" placeholder="e.g. School Fire Evacuation Drill" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="dr-type">Disaster Type</label>
+            <select id="dr-type">
+              <option value="earthquake">Earthquake</option>
+              <option value="flood">Flood</option>
+              <option value="fire">Fire</option>
+              <option value="cyclone">Cyclone</option>
+              <option value="landslide">Landslide</option>
+              <option value="medical">Medical</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dr-participants">Participants</label>
+            <input id="dr-participants" type="number" min="1" value="50" required />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="dr-date">Date</label>
+            <input id="dr-date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="dr-time">Time</label>
+            <input id="dr-time" type="time" value="10:00" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="dr-location">Location</label>
+          <input id="dr-location" type="text" placeholder="e.g. Central High School, Block A" required />
+        </div>
+        <div class="field">
+          <label for="dr-notes">Notes / Objectives (optional)</label>
+          <textarea id="dr-notes" rows="2" placeholder="Evacuation route, assembly point, coordinator..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-drill">Cancel</button>
+          <button type="submit" class="btn btn-primary">Schedule Drill</button>
         </div>
       </form>
     </div>
