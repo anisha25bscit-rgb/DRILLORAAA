@@ -21,6 +21,7 @@ const VIEW_META = {
   activity: { title: 'Activity Tracker', subtitle: 'Upcoming, ongoing, and completed drills with history' },
   admin: { title: 'Admin Dashboard', subtitle: 'Manage users, incidents, drills, shelters & emergency alerts' },
   reports: { title: 'Progress Report', subtitle: 'Charts, statistics, completed checklists & performance tracking' },
+  community: { title: 'Community', subtitle: 'Join groups, share safety updates & participate together' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Emergency Contacts', subtitle: 'Clickable phone numbers for ambulance, police, fire & hospitals' },
@@ -156,6 +157,7 @@ async function loadCurrentView() {
     else if (state.view === 'activity') await loadActivityTracker();
     else if (state.view === 'admin') await loadAdminPanel();
     else if (state.view === 'reports') await loadProgressReport();
+    else if (state.view === 'community') renderCommunity();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -951,6 +953,71 @@ async function loadProgressReport() {
   `;
 }
 
+const COMMUNITY_GROUPS = [
+  { id: 'grp-flood', name: 'Flood Watch Volunteers', members: 142, desc: 'Monitor local rainfall, clogged drains, and safe evacuation routes.' },
+  { id: 'grp-firstaid', name: 'First-Aid Response Circle', members: 96, desc: 'Share medical preparedness tips and organize basic first-aid workshops.' },
+  { id: 'grp-cyclone', name: 'Coastal Cyclone Readiness', members: 118, desc: 'Coordinate early storm prep and shelter check-ins along coastal belts.' },
+  { id: 'grp-fire', name: 'Neighborhood Fire Wardens', members: 74, desc: 'Practice building evacuations and check extinguisher readiness.' },
+];
+
+let joinedGroups = JSON.parse(localStorage.getItem('drillora_joined_groups') || '{}');
+let communityPosts = JSON.parse(localStorage.getItem('drillora_community_posts') || JSON.stringify([
+  { id: 'p1', author: 'Priya Nair', group: 'Flood Watch', text: 'Reminder: Keep storm drains clear near Sector 4 before tonight’s heavy rain.', time: '2h ago', likes: 9 },
+  { id: 'p2', author: 'Karthik Raj', group: 'First Aid', text: 'Fresh batch of ORS packets and bandages available at Central Community Hall.', time: '5h ago', likes: 14 },
+]));
+
+function renderCommunity() {
+  $('community-groups-list').innerHTML = COMMUNITY_GROUPS.map((g) => {
+    const joined = !!joinedGroups[g.id];
+    return `
+    <div class="item-card">
+      <div class="item-top">
+        <div>
+          <div class="item-title" style="font-size:0.94rem">${escapeHtml(g.name)}</div>
+          <div class="muted" style="font-size:0.8rem;margin-top:2px">${escapeHtml(g.desc)}</div>
+        </div>
+        <button type="button" class="btn btn-sm ${joined ? 'btn-secondary' : 'btn-primary'}" onclick="toggleCommunityGroup('${g.id}')">
+          ${joined ? 'Joined ✓' : 'Join'}
+        </button>
+      </div>
+      <div class="item-meta"><span>${g.members + (joined ? 1 : 0)} members</span></div>
+    </div>`;
+  }).join('');
+
+  $('community-feed').innerHTML = communityPosts
+    .map(
+      (p) => `
+    <div class="item-card">
+      <div class="item-top">
+        <strong style="font-size:0.88rem">${escapeHtml(p.author)}</strong>
+        <span class="badge badge-info">${escapeHtml(p.group)}</span>
+      </div>
+      <div class="muted" style="font-size:0.86rem;margin:6px 0">${escapeHtml(p.text)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted)">
+        <span>${escapeHtml(p.time)}</span>
+        <button type="button" class="link-btn" onclick="likeCommunityPost('${p.id}')">Helpful (${p.likes || 0})</button>
+      </div>
+    </div>`
+    )
+    .join('');
+}
+
+function toggleCommunityGroup(id) {
+  joinedGroups[id] = !joinedGroups[id];
+  localStorage.setItem('drillora_joined_groups', JSON.stringify(joinedGroups));
+  renderCommunity();
+  toast(joinedGroups[id] ? 'Joined group!' : 'Left group');
+}
+
+function likeCommunityPost(id) {
+  const post = communityPosts.find((p) => p.id === id);
+  if (post) {
+    post.likes = (post.likes || 0) + 1;
+    localStorage.setItem('drillora_community_posts', JSON.stringify(communityPosts));
+    renderCommunity();
+  }
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -1339,6 +1406,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  $('community-post-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('comm-message').value.trim();
+    if (!text) return;
+    communityPosts.unshift({
+      id: `p-${Date.now()}`,
+      author: state.user ? state.user.name : 'Community Member',
+      group: $('comm-group').value,
+      text,
+      time: 'Just now',
+      likes: 0,
+    });
+    localStorage.setItem('drillora_community_posts', JSON.stringify(communityPosts));
+    e.target.reset();
+    renderCommunity();
+    toast('Safety update posted!');
+  });
+
   // Boot
   if (state.token && state.user) {
     renderShell();
@@ -1359,6 +1444,8 @@ window.toggleAlert = toggleAlert;
 window.deleteAlert = deleteAlert;
 window.updateUserRole = updateUserRole;
 window.deleteAdminUser = deleteAdminUser;
+window.toggleCommunityGroup = toggleCommunityGroup;
+window.likeCommunityPost = likeCommunityPost;
 window.deleteFloodTip = deleteFloodTip;
 window.toggleQuakeCheck = toggleQuakeCheck;
 window.updateDrillStatus = updateDrillStatus;

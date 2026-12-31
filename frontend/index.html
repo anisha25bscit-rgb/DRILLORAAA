@@ -367,6 +367,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span>Progress Report</span>
         </button>
+        <button class="nav-item" data-view="community">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Community</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -958,6 +962,38 @@
               <h3>User Performance Summary</h3>
             </div>
             <div id="report-summary" class="list-stack compact"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-community" class="view-section hidden">
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Preparedness Groups</h3>
+            </div>
+            <div id="community-groups-list" class="list-stack compact"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Share Safety Info</h3>
+            </div>
+            <form id="community-post-form" style="margin-bottom:16px">
+              <div class="field">
+                <select id="comm-group">
+                  <option value="Flood Watch">Flood Watch Volunteers</option>
+                  <option value="First Aid">First-Aid Response Circle</option>
+                  <option value="Cyclone">Coastal Cyclone Readiness</option>
+                  <option value="Fire Wardens">Neighborhood Fire Wardens</option>
+                </select>
+              </div>
+              <div class="field">
+                <textarea id="comm-message" rows="2" placeholder="Share a safety update, tip, or local hazard note..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Post Update</button>
+            </form>
+            <div class="divider"></div>
+            <div id="community-feed" class="list-stack compact"></div>
           </div>
         </div>
       </section>
