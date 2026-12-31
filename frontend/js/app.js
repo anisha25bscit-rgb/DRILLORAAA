@@ -8,6 +8,7 @@ const API_BASE = '/api';
 
 const VIEW_META = {
   dashboard: { title: 'Overview', subtitle: 'Real-time disaster intelligence and relief operations' },
+  search: { title: 'Search Drillora', subtitle: 'Quickly find disaster guides, safety tips & helplines' },
   incidents: { title: 'Incidents', subtitle: 'Report, track, filter, and dispatch emergency incidents' },
   categories: { title: 'Disaster Categories', subtitle: 'Colourful preparedness guides for major hazards' },
   'flood-guide': { title: 'Flood Safety Guide', subtitle: 'Before, During & After safety instructions backed by MongoDB' },
@@ -141,6 +142,7 @@ async function loadCurrentView() {
   if (!state.token) return;
   try {
     if (state.view === 'dashboard') await loadDashboard();
+    else if (state.view === 'search') renderGlobalSearch();
     else if (state.view === 'incidents') await loadIncidents();
     else if (state.view === 'shelters') await loadShelters();
     else if (state.view === 'alerts') await loadAlerts();
@@ -706,6 +708,47 @@ function toggleKitItem(key) {
   renderSafetyChecklist();
 }
 
+const SEARCH_INDEX = [
+  { title: 'Flood Safety Guide', type: 'Guide', target: 'flood-guide', keywords: 'flood monsoon rain water evacuate higher ground', desc: 'Before, During, and After flood instructions backed by MongoDB.' },
+  { title: 'Earthquake Safety Guide', type: 'Guide', target: 'quake-guide', keywords: 'earthquake tremor drop cover hold aftershock', desc: 'Step-by-step Drop, Cover, and Hold On protocol with readiness checklist.' },
+  { title: 'Fire Safety Guide', type: 'Guide', target: 'fire-guide', keywords: 'fire smoke extinguisher pass alarm evacuate 101', desc: 'Fire prevention tips, P.A.S.S. extinguisher method, and evacuation steps.' },
+  { title: 'Cyclone Safety Guide', type: 'Guide', target: 'cyclone-guide', keywords: 'cyclone storm wind coastal surge alert watch', desc: 'Warning signs, alert stages, and coastal evacuation guidelines.' },
+  { title: 'Landslide Hazard Info', type: 'Category', target: 'categories', keywords: 'landslide slope hill debris rock rain', desc: 'Learn warning signs and slope evacuation precautions.' },
+  { title: 'Emergency Kit & Supplies', type: 'Checklist', target: 'checklist', keywords: 'kit water food flashlight first aid medicine mask whistle', desc: 'Interactive checklist for drinking water, first-aid, and flashlights.' },
+  { title: 'Disaster Drill Planner', type: 'Tool', target: 'drills', keywords: 'drill schedule date location participants mock', desc: 'Schedule evacuation drills and manage participants in MongoDB.' },
+  { title: 'Drill Training Instructions', type: 'Training', target: 'training', keywords: 'training instructions steps alarm headcount', desc: 'Interactive 5-step drill training with completion tracking.' },
+  { title: 'Activity Tracker', type: 'Tracker', target: 'activity', keywords: 'activity history upcoming ongoing completed progress', desc: 'Monitor upcoming, ongoing, and completed drills with history.' },
+  { title: 'Emergency Contacts (108 / 100 / 101 / 112)', type: 'Contacts', target: 'guide', keywords: 'phone call ambulance police fire hospital 108 100 101 112 1078', desc: 'One-tap clickable numbers for emergency services and hospitals.' },
+];
+
+function renderGlobalSearch() {
+  const q = ($('global-search-input').value || '').trim().toLowerCase();
+  const matches = q
+    ? SEARCH_INDEX.filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.keywords.toLowerCase().includes(q)
+      )
+    : SEARCH_INDEX;
+
+  $('global-search-results').innerHTML = matches.length
+    ? matches
+        .map(
+          (m) => `
+      <div class="card">
+        <div class="item-top">
+          <div class="item-title">${escapeHtml(m.title)}</div>
+          <span class="badge badge-info">${escapeHtml(m.type)}</span>
+        </div>
+        <p class="muted" style="margin:6px 0 12px;font-size:0.86rem">${escapeHtml(m.desc)}</p>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="switchView('${m.target}')">Open →</button>
+      </div>`
+        )
+        .join('')
+    : '<div class="card empty-state" style="grid-column:1/-1">No matching guides or safety tips found. Try another keyword.</div>';
+}
+
 async function loadActivityTracker() {
   const [drillsRes, incRes] = await Promise.all([
     api('/drills').catch(() => ({ drills: [] })),
@@ -1051,6 +1094,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+
+  $('global-search-input').addEventListener('input', renderGlobalSearch);
+  document.querySelectorAll('.search-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      $('global-search-input').value = chip.dataset.q;
+      renderGlobalSearch();
+    });
   });
 
   // Filters
