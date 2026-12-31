@@ -9,6 +9,7 @@ const API_BASE = '/api';
 const VIEW_META = {
   dashboard: { title: 'Overview', subtitle: 'Real-time disaster intelligence and relief operations' },
   incidents: { title: 'Incidents', subtitle: 'Report, track, filter, and dispatch emergency incidents' },
+  categories: { title: 'Disaster Categories', subtitle: 'Colourful preparedness guides for major hazards' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },

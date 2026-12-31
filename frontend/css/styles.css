@@ -1008,6 +1008,76 @@ input:focus, select:focus, textarea:focus {
   .category-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* Detailed Disaster Categories Page */
+.cat-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+.cat-detail-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--primary);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cat-detail-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+}
+
+.cat-detail-card.theme-flood { border-top-color: #3b82f6; background: linear-gradient(180deg, rgba(59, 130, 246, 0.08), var(--surface) 45%); }
+.cat-detail-card.theme-quake { border-top-color: #f59e0b; background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--surface) 45%); }
+.cat-detail-card.theme-cyclone { border-top-color: #10b981; background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface) 45%); }
+.cat-detail-card.theme-fire { border-top-color: #ef4444; background: linear-gradient(180deg, rgba(239, 68, 68, 0.09), var(--surface) 45%); }
+.cat-detail-card.theme-landslide { border-top-color: #a855f7; background: linear-gradient(180deg, rgba(168, 85, 247, 0.09), var(--surface) 45%); }
+
+.aw-icon.landslide { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+.badge-landslide { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; }
+
+.cat-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cat-detail-head h3 {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+
+.cat-desc {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.cat-phases {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  background: rgba(11, 17, 32, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.cat-phases strong {
+  color: var(--text);
+}
+
+.cat-detail-card .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
 .list-stack {
   display: flex;
   flex-direction: column;

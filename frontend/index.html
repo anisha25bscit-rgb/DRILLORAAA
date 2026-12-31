@@ -319,6 +319,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>Incidents</span>
         </button>
+        <button class="nav-item" data-view="categories">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span>Disaster Categories</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -464,6 +468,108 @@
           </select>
         </div>
         <div id="incidents-list" class="cards-grid"></div>
+      </section>
+
+      <section id="view-categories" class="view-section hidden">
+        <div class="section-actions">
+          <p class="muted">Explore major disaster types, warning signs, and step-by-step safety guidance.</p>
+        </div>
+        <div class="cat-detail-grid">
+          <article class="cat-detail-card theme-flood">
+            <div class="cat-detail-head">
+              <div class="aw-icon flood">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M12 3L4 10h16L12 3z"/></svg>
+              </div>
+              <div>
+                <h3>Floods</h3>
+                <span class="badge badge-info">High Monsoon Risk</span>
+              </div>
+            </div>
+            <p class="cat-desc">Rapid overflow of water onto normally dry land caused by heavy rainfall, dam release, or storm surge.</p>
+            <div class="cat-phases">
+              <div><strong>Before:</strong> Move valuables upstairs, store drinking water, and know elevated evacuation routes.</div>
+              <div><strong>During:</strong> Never walk or drive through moving water; turn off electricity if safe.</div>
+              <div><strong>After:</strong> Boil water before drinking and avoid downed power lines and stagnant pools.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="filterByCategory('flood')">View Flood Incidents →</button>
+          </article>
+
+          <article class="cat-detail-card theme-quake">
+            <div class="cat-detail-head">
+              <div class="aw-icon quake">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2 12 6 12 9 4 13 20 16 12 22 12"/></svg>
+              </div>
+              <div>
+                <h3>Earthquakes</h3>
+                <span class="badge badge-warning">Sudden Onset</span>
+              </div>
+            </div>
+            <p class="cat-desc">Sudden shaking of the ground caused by tectonic plate movement beneath Earth's crust.</p>
+            <div class="cat-phases">
+              <div><strong>Before:</strong> Bolt heavy furniture to walls and identify safe spots under sturdy tables.</div>
+              <div><strong>During:</strong> Drop, Cover, and Hold On. Stay away from windows, mirrors, and elevators.</div>
+              <div><strong>After:</strong> Expect aftershocks, check for gas leaks, and exit damaged buildings calmly.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="filterByCategory('earthquake')">View Earthquake Incidents →</button>
+          </article>
+
+          <article class="cat-detail-card theme-cyclone">
+            <div class="cat-detail-head">
+              <div class="aw-icon cyclone">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+              </div>
+              <div>
+                <h3>Cyclones</h3>
+                <span class="badge badge-low">Coastal Alert</span>
+              </div>
+            </div>
+            <p class="cat-desc">Intense rotating storm systems bringing destructive winds, torrential rain, and dangerous coastal surges.</p>
+            <div class="cat-phases">
+              <div><strong>Before:</strong> Secure loose roofs/items, charge power banks, and monitor weather bulletins.</div>
+              <div><strong>During:</strong> Stay indoors away from windows; remain alert even during the calm eye of the storm.</div>
+              <div><strong>After:</strong> Stay inside until official all-clear; watch for fallen trees and live wires.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="filterByCategory('cyclone')">View Cyclone Incidents →</button>
+          </article>
+
+          <article class="cat-detail-card theme-fire">
+            <div class="cat-detail-head">
+              <div class="aw-icon fire">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3.5 2-5-1 1-1.5 2-1.5 3.5C8.5 7 10.5 4.5 12 2z"/></svg>
+              </div>
+              <div>
+                <h3>Fires</h3>
+                <span class="badge badge-critical">Critical Hazard</span>
+              </div>
+            </div>
+            <p class="cat-desc">Uncontrolled structural or wildfire blazes producing extreme heat, toxic smoke, and rapid structural damage.</p>
+            <div class="cat-phases">
+              <div><strong>Before:</strong> Install smoke alarms, keep extinguishers accessible, and practice escape routes.</div>
+              <div><strong>During:</strong> Stay low under smoke, feel doors before opening, and never use elevators.</div>
+              <div><strong>After:</strong> Do not re-enter until fire authorities confirm the building is safe.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="filterByCategory('fire')">View Fire Incidents →</button>
+          </article>
+
+          <article class="cat-detail-card theme-landslide">
+            <div class="cat-detail-head">
+              <div class="aw-icon landslide">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18L13 4l-4 7-3-3-3 12z"/></svg>
+              </div>
+              <div>
+                <h3>Landslides</h3>
+                <span class="badge badge-landslide">Slope Hazard</span>
+              </div>
+            </div>
+            <p class="cat-desc">Downward movement of rock, soil, and debris triggered by heavy rain, earthquakes, or slope instability.</p>
+            <div class="cat-phases">
+              <div><strong>Before:</strong> Watch for cracked walls, leaning trees, or sudden muddy springs on hillsides.</div>
+              <div><strong>During:</strong> Move quickly perpendicular to the slide path toward stable, higher ground.</div>
+              <div><strong>After:</strong> Stay away from the slide area—secondary slides and flash floods are common.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="filterByCategory('landslide')">View Landslide Incidents →</button>
+          </article>
+        </div>
       </section>
 
       <section id="view-shelters" class="view-section hidden">
