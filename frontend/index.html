@@ -323,6 +323,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
           <span>Disaster Categories</span>
         </button>
+        <button class="nav-item" data-view="flood-guide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M12 3L4 10h16L12 3z"/></svg>
+          <span>Flood Safety Guide</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -572,6 +576,54 @@
         </div>
       </section>
 
+      <section id="view-flood-guide" class="view-section hidden">
+        <div class="section-actions">
+          <p class="muted">Actionable Before, During, and After instructions synced with MongoDB.</p>
+          <button class="btn btn-primary" id="open-tip-btn">+ Add Safety Tip</button>
+        </div>
+
+        <div class="flood-phases-grid">
+          <div class="card flood-phase before">
+            <div class="phase-hero">
+              <div class="phase-svg-wrap">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <div>
+                <span class="phase-step">Phase 01</span>
+                <h3>Before a Flood</h3>
+              </div>
+            </div>
+            <div id="flood-tips-before" class="list-stack compact"></div>
+          </div>
+
+          <div class="card flood-phase during">
+            <div class="phase-hero">
+              <div class="phase-svg-wrap">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M12 3L4 10h16L12 3z"/></svg>
+              </div>
+              <div>
+                <span class="phase-step">Phase 02</span>
+                <h3>During a Flood</h3>
+              </div>
+            </div>
+            <div id="flood-tips-during" class="list-stack compact"></div>
+          </div>
+
+          <div class="card flood-phase after">
+            <div class="phase-hero">
+              <div class="phase-svg-wrap">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div>
+                <span class="phase-step">Phase 03</span>
+                <h3>After a Flood</h3>
+              </div>
+            </div>
+            <div id="flood-tips-after" class="list-stack compact"></div>
+          </div>
+        </div>
+      </section>
+
       <section id="view-shelters" class="view-section hidden">
         <div class="section-actions">
           <p class="muted">Track real-time bed availability, supply hubs, and trauma centers.</p>
@@ -767,6 +819,47 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close="modal-alert">Cancel</button>
           <button type="submit" class="btn btn-primary">Broadcast Alert</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Flood Safety Tip -->
+  <div id="modal-tip" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add Flood Safety Tip</h3>
+        <button class="close-btn" data-close="modal-tip">&times;</button>
+      </div>
+      <form id="tip-form" class="modal-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="tip-phase">Phase</label>
+            <select id="tip-phase">
+              <option value="before">Before</option>
+              <option value="during">During</option>
+              <option value="after">After</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tip-priority">Priority</label>
+            <select id="tip-priority">
+              <option value="essential">Essential</option>
+              <option value="recommended">Recommended</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tip-title">Title</label>
+          <input id="tip-title" type="text" placeholder="e.g. Charge backup power banks" required />
+        </div>
+        <div class="field">
+          <label for="tip-instruction">Instruction</label>
+          <textarea id="tip-instruction" rows="3" placeholder="Clear safety instruction..." required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-tip">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Tip</button>
         </div>
       </form>
     </div>

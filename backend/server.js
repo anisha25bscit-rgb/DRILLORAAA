@@ -9,6 +9,7 @@ const incidentRoutes = require('./routes/incidents');
 const shelterRoutes = require('./routes/shelters');
 const alertRoutes = require('./routes/alerts');
 const dashboardRoutes = require('./routes/dashboard');
+const safetyTipRoutes = require('./routes/safetyTips');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -34,6 +35,7 @@ app.use('/api/incidents', incidentRoutes);
 app.use('/api/shelters', shelterRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/safety-tips', safetyTipRoutes);
 
 // Serve static frontend
 const frontendDir = path.join(__dirname, '..', 'frontend');

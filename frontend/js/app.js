@@ -10,6 +10,7 @@ const VIEW_META = {
   dashboard: { title: 'Overview', subtitle: 'Real-time disaster intelligence and relief operations' },
   incidents: { title: 'Incidents', subtitle: 'Report, track, filter, and dispatch emergency incidents' },
   categories: { title: 'Disaster Categories', subtitle: 'Colourful preparedness guides for major hazards' },
+  'flood-guide': { title: 'Flood Safety Guide', subtitle: 'Before, During & After safety instructions backed by MongoDB' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
@@ -136,6 +137,7 @@ async function loadCurrentView() {
     else if (state.view === 'incidents') await loadIncidents();
     else if (state.view === 'shelters') await loadShelters();
     else if (state.view === 'alerts') await loadAlerts();
+    else if (state.view === 'flood-guide') await loadFloodGuide();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -404,6 +406,42 @@ async function loadAlerts() {
     : '<div class="card empty-state">No alerts issued yet.</div>';
 }
 
+async function loadFloodGuide() {
+  const data = await api('/safety-tips?category=flood');
+  const tips = data.tips || [];
+  ['before', 'during', 'after'].forEach((phase) => {
+    const items = tips.filter((t) => t.phase === phase);
+    $(`flood-tips-${phase}`).innerHTML = items.length
+      ? items
+          .map(
+            (t) => `
+        <div class="item-card">
+          <div class="item-top">
+            <div class="item-title" style="font-size:0.9rem">${escapeHtml(t.title)}</div>
+            <span class="badge ${t.priority === 'essential' ? 'badge-critical' : 'badge-info'}">${escapeHtml(t.priority)}</span>
+          </div>
+          <div class="muted" style="font-size:0.84rem">${escapeHtml(t.instruction)}</div>
+          <div class="card-actions" style="margin-top:8px">
+            <button class="btn btn-sm btn-danger" onclick="deleteFloodTip('${t._id}')">Remove</button>
+          </div>
+        </div>`
+          )
+          .join('')
+      : '<div class="empty-state">No tips added for this phase yet.</div>';
+  });
+}
+
+async function deleteFloodTip(id) {
+  if (!confirm('Remove this safety tip?')) return;
+  try {
+    await api(`/safety-tips/${id}`, { method: 'DELETE' });
+    toast('Safety tip removed');
+    loadFloodGuide();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -617,6 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('open-report-btn').addEventListener('click', () => openModal('modal-incident'));
   $('open-shelter-btn').addEventListener('click', () => openModal('modal-shelter'));
   $('open-alert-btn').addEventListener('click', () => openModal('modal-alert'));
+  $('open-tip-btn').addEventListener('click', () => openModal('modal-tip'));
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => closeModal(btn.dataset.close));
   });
@@ -697,6 +736,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Create Flood Safety Tip
+  $('tip-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/safety-tips', {
+        method: 'POST',
+        body: JSON.stringify({
+          category: 'flood',
+          phase: $('tip-phase').value,
+          priority: $('tip-priority').value,
+          title: $('tip-title').value.trim(),
+          instruction: $('tip-instruction').value.trim(),
+        }),
+      });
+      e.target.reset();
+      closeModal('modal-tip');
+      toast('Safety tip saved');
+      loadFloodGuide();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
   // Boot
   if (state.token && state.user) {
     renderShell();
@@ -714,3 +776,4 @@ window.updateIncidentStatus = updateIncidentStatus;
 window.deleteIncident = deleteIncident;
 window.adjustOccupancy = adjustOccupancy;
 window.toggleAlert = toggleAlert;
+window.deleteFloodTip = deleteFloodTip;
