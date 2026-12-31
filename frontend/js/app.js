@@ -22,6 +22,7 @@ const VIEW_META = {
   admin: { title: 'Admin Dashboard', subtitle: 'Manage users, incidents, drills, shelters & emergency alerts' },
   reports: { title: 'Progress Report', subtitle: 'Charts, statistics, completed checklists & performance tracking' },
   community: { title: 'Community', subtitle: 'Join groups, share safety updates & participate together' },
+  quiz: { title: 'Safety Quiz', subtitle: 'Test your disaster awareness & save scores to MongoDB' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Emergency Contacts', subtitle: 'Clickable phone numbers for ambulance, police, fire & hospitals' },
@@ -158,6 +159,7 @@ async function loadCurrentView() {
     else if (state.view === 'admin') await loadAdminPanel();
     else if (state.view === 'reports') await loadProgressReport();
     else if (state.view === 'community') renderCommunity();
+    else if (state.view === 'quiz') await loadQuizPage();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -1018,6 +1020,98 @@ function likeCommunityPost(id) {
   }
 }
 
+const QUIZ_QUESTIONS = [
+  {
+    q: 'What is the safest immediate action during an earthquake?',
+    options: ['Run to the elevator', 'Drop, Cover, and Hold On', 'Stand near a window'],
+    answer: 1,
+  },
+  {
+    q: 'How deep does moving floodwater need to be to knock an adult down?',
+    options: ['6 inches (15 cm)', '3 feet (90 cm)', '6 feet (180 cm)'],
+    answer: 0,
+  },
+  {
+    q: 'What does the "A" stand for in the P.A.S.S. fire extinguisher method?',
+    options: ['Alert', 'Activate', 'Aim at the base of the fire'],
+    answer: 2,
+  },
+  {
+    q: 'Which number is the National Emergency Helpline in India?',
+    options: ['112', '123', '911'],
+    answer: 0,
+  },
+  {
+    q: 'During a cyclone, when is it safe to go back outside?',
+    options: ['As soon as wind briefly stops (the eye)', 'Only after the official all-clear', 'Right after it starts raining'],
+    answer: 1,
+  },
+];
+
+async function loadQuizPage() {
+  $('quiz-result-badge').classList.add('hidden');
+  $('quiz-form').innerHTML = QUIZ_QUESTIONS.map(
+    (item, qi) => `
+    <div class="item-card">
+      <div class="item-title" style="margin-bottom:8px">${qi + 1}. ${escapeHtml(item.q)}</div>
+      <div class="list-stack compact">
+        ${item.options
+          .map(
+            (opt, oi) => `
+          <label class="quake-check-item" style="padding:8px 12px">
+            <input type="radio" name="quiz-q-${qi}" value="${oi}" style="margin-top:0" />
+            <span>${escapeHtml(opt)}</span>
+          </label>`
+          )
+          .join('')}
+      </div>
+    </div>`
+  ).join('');
+
+  try {
+    const data = await api('/quiz/scores');
+    const scores = data.scores || [];
+    $('quiz-scores-list').innerHTML = scores.length
+      ? scores
+          .map(
+            (s) => `
+        <div class="item-card">
+          <div class="item-top">
+            <strong>${s.score} / ${s.total}</strong>
+            <span class="badge ${s.percentage >= 80 ? 'badge-low' : s.percentage >= 60 ? 'badge-warning' : 'badge-critical'}">${s.percentage}%</span>
+          </div>
+          <div class="muted" style="font-size:0.78rem">${formatDate(s.createdAt)}</div>
+        </div>`
+          )
+          .join('')
+      : '<div class="empty-state">No quiz attempts saved yet.</div>';
+  } catch {
+    $('quiz-scores-list').innerHTML = '<div class="empty-state">Connect MongoDB to view saved scores.</div>';
+  }
+}
+
+async function submitQuiz() {
+  let score = 0;
+  QUIZ_QUESTIONS.forEach((item, qi) => {
+    const picked = document.querySelector(`input[name="quiz-q-${qi}"]:checked`);
+    if (picked && Number(picked.value) === item.answer) score++;
+  });
+  const total = QUIZ_QUESTIONS.length;
+  const pct = Math.round((score / total) * 100);
+  $('quiz-result-badge').textContent = `Score: ${score}/${total} (${pct}%)`;
+  $('quiz-result-badge').classList.remove('hidden');
+
+  try {
+    await api('/quiz/scores', { method: 'POST', body: JSON.stringify({ score, total }) });
+    toast(`Score saved: ${score}/${total} (${pct}%)`);
+    await loadQuizPage();
+    $('quiz-result-badge').textContent = `Score: ${score}/${total} (${pct}%)`;
+    $('quiz-result-badge').classList.remove('hidden');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -1423,6 +1517,9 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCommunity();
     toast('Safety update posted!');
   });
+
+  $('submit-quiz-btn').addEventListener('click', submitQuiz);
+  $('retake-quiz-btn').addEventListener('click', loadQuizPage);
 
   // Boot
   if (state.token && state.user) {

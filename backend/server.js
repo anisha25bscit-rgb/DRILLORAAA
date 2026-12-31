@@ -12,6 +12,7 @@ const dashboardRoutes = require('./routes/dashboard');
 const safetyTipRoutes = require('./routes/safetyTips');
 const drillRoutes = require('./routes/drills');
 const adminRoutes = require('./routes/admin');
+const quizRoutes = require('./routes/quiz');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -40,6 +41,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/safety-tips', safetyTipRoutes);
 app.use('/api/drills', drillRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/quiz', quizRoutes);
 
 // Serve static frontend
 const frontendDir = path.join(__dirname, '..', 'frontend');
