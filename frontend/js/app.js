@@ -604,26 +604,47 @@ const SAFETY_KIT_CATEGORIES = [
   {
     id: 'supplies',
     title: 'Emergency Supplies',
-    items: ['Whistle to signal for help', 'Rain ponchos & thermal blankets', 'Copies of IDs & emergency contacts', 'Dust masks (N95) & multipurpose tape'],
+    items: [
+      { name: 'Emergency Whistle', desc: 'High-decibel whistle to signal rescue teams.', icon: '📯' },
+      { name: 'Ponchos & Thermal Blankets', desc: 'Waterproof rain gear and heat-retaining foil blankets.', icon: '🧥' },
+      { name: 'IDs & Contact Sheet', desc: 'Waterproof copies of IDs, insurance, and phone numbers.', icon: '📄' },
+      { name: 'N95 Masks & Duct Tape', desc: 'Filters dust/smoke and seals damaged windows or gear.', icon: '😷' },
+    ],
   },
   {
     id: 'firstaid',
     title: 'First-Aid Kit',
-    items: ['Sterile bandages, gauze & adhesive tape', 'Antiseptic wipes & burn ointment', '7-day supply of prescription medicines', 'Scissors, tweezers & digital thermometer'],
+    items: [
+      { name: 'Bandages & Sterile Gauze', desc: 'Assorted plasters, gauze pads, and medical tape.', icon: '🩹' },
+      { name: 'Antiseptic & Burn Ointment', desc: 'Clean and protect minor cuts, scrapes, and burns.', icon: '🧴' },
+      { name: '7-Day Medications', desc: 'Personal prescriptions and basic pain/fever relief.', icon: '💊' },
+      { name: 'Scissors & Thermometer', desc: 'Compact first-aid shears, tweezers, and thermometer.', icon: '🩺' },
+    ],
   },
   {
     id: 'water',
     title: 'Drinking Water & Food',
-    items: ['3 liters of drinking water per person / day', 'Water purification tablets or portable filter', 'Non-perishable dry food & energy bars', 'Manual can opener & disposable cups'],
+    items: [
+      { name: 'Drinking Water (3L/person)', desc: 'Minimum 3-day supply per person for drinking & hygiene.', icon: '💧' },
+      { name: 'Water Purifier Tablets', desc: 'Backup filtration or chlorination for safe water.', icon: '🧪' },
+      { name: 'Non-Perishable Food', desc: 'Energy bars, dry rations, and canned meals.', icon: '🥫' },
+      { name: 'Manual Can Opener', desc: 'Lightweight opener plus reusable cups and utensils.', icon: '🍽️' },
+    ],
   },
   {
     id: 'power',
     title: 'Flashlights & Power',
-    items: ['LED flashlight with extra batteries', 'Fully charged power bank & cables', 'Battery-powered or hand-crank radio', 'Waterproof matches / lighter in sealed bag'],
+    items: [
+      { name: 'LED Flashlight + Batteries', desc: 'Bright beam torch with spare alkaline cells.', icon: '🔦' },
+      { name: 'Power Bank & Cables', desc: 'Fully charged portable battery for mobile phones.', icon: '🔋' },
+      { name: 'Battery / Crank Radio', desc: 'Receive official weather and evacuation updates offline.', icon: '📻' },
+      { name: 'Waterproof Matches', desc: 'Sealed ignition kit for emergencies and signaling.', icon: '🔥' },
+    ],
   },
 ];
 
 let kitChecked = JSON.parse(localStorage.getItem('drillora_kit_checks') || '{}');
+let activeKitCat = 'all';
 
 function renderSafetyChecklist() {
   const allKeys = SAFETY_KIT_CATEGORIES.flatMap((c) => c.items.map((_, i) => `${c.id}-${i}`));
@@ -632,7 +653,11 @@ function renderSafetyChecklist() {
   $('kit-progress-badge').textContent = `${pct}% Ready (${doneCount}/${allKeys.length})`;
   $('kit-progress-fill').style.width = `${pct}%`;
 
-  $('kit-categories-grid').innerHTML = SAFETY_KIT_CATEGORIES.map((cat) => {
+  const visibleCats = activeKitCat === 'all'
+    ? SAFETY_KIT_CATEGORIES
+    : SAFETY_KIT_CATEGORIES.filter((c) => c.id === activeKitCat);
+
+  $('kit-categories-grid').innerHTML = visibleCats.map((cat) => {
     const catDone = cat.items.filter((_, i) => kitChecked[`${cat.id}-${i}`]).length;
     return `
     <div class="card">
@@ -646,9 +671,13 @@ function renderSafetyChecklist() {
             const key = `${cat.id}-${i}`;
             const checked = !!kitChecked[key];
             return `
-          <label class="quake-check-item ${checked ? 'done' : ''}">
+          <label class="kit-item-card ${checked ? 'done' : ''}">
+            <span class="kit-item-icon" aria-hidden="true">${item.icon}</span>
+            <div style="min-width:0">
+              <strong style="display:block;font-size:0.9rem">${escapeHtml(item.name)}</strong>
+              <span class="muted" style="font-size:0.78rem">${escapeHtml(item.desc)}</span>
+            </div>
             <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleKitItem('${key}')" />
-            <span>${escapeHtml(item)}</span>
           </label>`;
           })
           .join('')}
@@ -889,6 +918,15 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('drillora_kit_checks', JSON.stringify(kitChecked));
     renderSafetyChecklist();
     toast('Safety checklist reset');
+  });
+
+  document.querySelectorAll('[data-kit-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeKitCat = btn.dataset.kitCat;
+      document.querySelectorAll('[data-kit-cat]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSafetyChecklist();
+    });
   });
 
   document.querySelectorAll('[data-qtab]').forEach((btn) => {
