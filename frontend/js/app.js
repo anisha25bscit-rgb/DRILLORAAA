@@ -1112,6 +1112,88 @@ async function submitQuiz() {
   }
 }
 
+const I18N = {
+  en: {
+    dashboard: 'Overview',
+    search: 'Search',
+    incidents: 'Incidents',
+    categories: 'Disaster Categories',
+    'flood-guide': 'Flood Safety Guide',
+    'quake-guide': 'Earthquake Guide',
+    'fire-guide': 'Fire Safety Guide',
+    'cyclone-guide': 'Cyclone Guide',
+    drills: 'Drill Planner',
+    training: 'Drill Instructions',
+    checklist: 'Safety Checklist',
+    activity: 'Activity Tracker',
+    admin: 'Admin Panel',
+    reports: 'Progress Report',
+    community: 'Community',
+    quiz: 'Safety Quiz',
+    shelters: 'Shelters & Relief',
+    alerts: 'Alerts',
+    guide: 'Helplines & Guide',
+    refresh: 'Refresh',
+    reportBtn: '+ Report Incident',
+  },
+  ta: {
+    dashboard: 'கண்ணோட்டம்',
+    search: 'தேடல்',
+    incidents: 'சம்பவங்கள்',
+    categories: 'பேரிடர் வகைகள்',
+    'flood-guide': 'வெள்ளப் பாதுகாப்பு',
+    'quake-guide': 'நிலநடுக்கப் பாதுகாப்பு',
+    'fire-guide': 'தீ பாதுகாப்பு',
+    'cyclone-guide': 'புயல் பாதுகாப்பு',
+    drills: 'ஒத்திகை திட்டம்',
+    training: 'ஒத்திகை பயிற்சி',
+    checklist: 'பாதுகாப்பு பட்டியல்',
+    activity: 'செயல்பாட்டு கண்காணிப்பு',
+    admin: 'நிர்வாக பலகை',
+    reports: 'முன்னேற்ற அறிக்கை',
+    community: 'சமூகம்',
+    quiz: 'பாதுகாப்பு வினாடி வினா',
+    shelters: 'முகாம்கள் & நிவாரணம்',
+    alerts: 'எச்சரிக்கைகள்',
+    guide: 'அவசர எண்கள்',
+    refresh: 'புதுப்பி',
+    reportBtn: '+ சம்பவம் பதிவு',
+  },
+};
+
+let currentLang = localStorage.getItem('drillora_lang') || 'en';
+
+function applyLanguage(lang, saveToServer = false) {
+  currentLang = lang === 'ta' ? 'ta' : 'en';
+  localStorage.setItem('drillora_lang', currentLang);
+  document.documentElement.lang = currentLang;
+
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === currentLang);
+  });
+
+  const dict = I18N[currentLang];
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    const label = btn.querySelector('span');
+    if (label && dict[btn.dataset.view]) {
+      label.textContent = dict[btn.dataset.view];
+    }
+  });
+
+  if (dict[state.view]) {
+    $('page-title').textContent = dict[state.view];
+  }
+  $('refresh-btn').textContent = dict.refresh;
+  $('open-report-btn').textContent = dict.reportBtn;
+
+  if (saveToServer && state.token) {
+    api('/auth/language', {
+      method: 'PATCH',
+      body: JSON.stringify({ language: currentLang }),
+    }).catch(() => {});
+  }
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -1520,6 +1602,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('submit-quiz-btn').addEventListener('click', submitQuiz);
   $('retake-quiz-btn').addEventListener('click', loadQuizPage);
+
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyLanguage(btn.dataset.lang, true);
+      toast(btn.dataset.lang === 'ta' ? 'மொழி: தமிழ்' : 'Language: English');
+    });
+  });
+  applyLanguage(currentLang, false);
 
   // Boot
   if (state.token && state.user) {

@@ -39,6 +39,11 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    preferredLanguage: {
+      type: String,
+      enum: ['en', 'ta'],
+      default: 'en',
+    },
   },
   { timestamps: true }
 );

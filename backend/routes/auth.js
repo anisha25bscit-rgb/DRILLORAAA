@@ -17,6 +17,7 @@ const sanitizeUser = (user) => ({
   role: user.role,
   phone: user.phone,
   location: user.location,
+  preferredLanguage: user.preferredLanguage || 'en',
   createdAt: user.createdAt,
 });
 
@@ -87,6 +88,21 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/me
 router.get('/me', protect, async (req, res) => {
   res.json({ user: sanitizeUser(req.user) });
+});
+
+// PATCH /api/auth/language
+router.patch('/language', protect, async (req, res) => {
+  try {
+    const lang = req.body.language === 'ta' ? 'ta' : 'en';
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { preferredLanguage: lang },
+      { new: true }
+    ).select('-password');
+    res.json({ user: sanitizeUser(user), message: lang === 'ta' ? 'மொழி தமிழ் ஆக மாற்றப்பட்டது.' : 'Language updated to English.' });
+  } catch (err) {
+    res.status(500).json({ message: err.message || 'Failed to update language.' });
+  }
 });
 
 module.exports = router;
