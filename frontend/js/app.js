@@ -391,7 +391,7 @@ async function loadAlerts() {
     ? data.alerts
         .map(
           (a) => `
-      <div class="card">
+      <div class="card alert-card sev-${a.severity} ${a.active ? '' : 'resolved'}">
         <div class="item-top">
           <div>
             <div class="item-title">${escapeHtml(a.title)}</div>
@@ -399,7 +399,7 @@ async function loadAlerts() {
           </div>
           <div class="badges">
             <span class="badge badge-${a.severity}">${a.severity}</span>
-            <span class="badge ${a.active ? 'badge-critical' : 'badge-neutral'}">${a.active ? 'Active' : 'Resolved'}</span>
+            <span class="badge ${a.active ? 'badge-critical' : 'badge-neutral'}">${a.active ? 'Live' : 'Resolved'}</span>
           </div>
         </div>
         <div class="item-meta">
@@ -411,11 +411,23 @@ async function loadAlerts() {
           <button class="btn btn-sm btn-secondary" onclick="toggleAlert('${a._id}')">
             ${a.active ? 'Mark Resolved' : 'Reactivate'}
           </button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAlert('${a._id}')">Delete</button>
         </div>
       </div>`
         )
         .join('')
     : '<div class="card empty-state">No alerts issued yet.</div>';
+}
+
+async function deleteAlert(id) {
+  if (!confirm('Delete this alert broadcast?')) return;
+  try {
+    await api(`/alerts/${id}`, { method: 'DELETE' });
+    toast('Alert deleted');
+    loadAlerts();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
 }
 
 async function loadFloodGuide() {
@@ -1182,6 +1194,7 @@ window.updateIncidentStatus = updateIncidentStatus;
 window.deleteIncident = deleteIncident;
 window.adjustOccupancy = adjustOccupancy;
 window.toggleAlert = toggleAlert;
+window.deleteAlert = deleteAlert;
 window.deleteFloodTip = deleteFloodTip;
 window.toggleQuakeCheck = toggleQuakeCheck;
 window.updateDrillStatus = updateDrillStatus;

@@ -1357,6 +1357,30 @@ input:focus, select:focus, textarea:focus {
   flex-shrink: 0;
 }
 
+/* Colourful Emergency Alert Cards */
+.alert-card {
+  border-left: 5px solid var(--info);
+}
+
+.alert-card.sev-critical {
+  border-left-color: #ef4444;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), var(--surface) 45%);
+}
+
+.alert-card.sev-warning {
+  border-left-color: #f59e0b;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.11), var(--surface) 45%);
+}
+
+.alert-card.sev-info {
+  border-left-color: #3b82f6;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.11), var(--surface) 45%);
+}
+
+.alert-card.resolved {
+  opacity: 0.65;
+}
+
 .list-stack {
   display: flex;
   flex-direction: column;
