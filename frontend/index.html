@@ -347,6 +347,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           <span>Drill Instructions</span>
         </button>
+        <button class="nav-item" data-view="checklist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Safety Checklist</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -830,6 +834,25 @@
           </div>
         </div>
         <div id="training-steps-list" class="list-stack"></div>
+      </section>
+
+      <section id="view-checklist" class="view-section hidden">
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-header">
+            <div>
+              <h3>Emergency Kit Readiness</h3>
+              <p class="muted" style="font-size:0.84rem">Check off items as you pack them. Your progress is saved automatically.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span id="kit-progress-badge" class="badge badge-low">0% Ready</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="reset-kit-btn">Reset</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="kit-progress-fill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div id="kit-categories-grid" class="cards-grid two-col"></div>
       </section>
 
       <section id="view-shelters" class="view-section hidden">

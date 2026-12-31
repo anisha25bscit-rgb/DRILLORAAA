@@ -16,6 +16,7 @@ const VIEW_META = {
   'cyclone-guide': { title: 'Cyclone Safety Guide', subtitle: 'Warning signs, alert stages & coastal evacuation guidelines' },
   drills: { title: 'Disaster Drill Planner', subtitle: 'Schedule mock drills, locations, dates & participants' },
   training: { title: 'Drill Instructions', subtitle: 'Step-by-step interactive training with progress tracking' },
+  checklist: { title: 'Safety Checklist', subtitle: 'Track your emergency supplies, first-aid kit, water & flashlights' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
@@ -146,6 +147,7 @@ async function loadCurrentView() {
     else if (state.view === 'quake-guide') renderQuakeGuide();
     else if (state.view === 'drills') await loadDrills();
     else if (state.view === 'training') renderTrainingSteps();
+    else if (state.view === 'checklist') renderSafetyChecklist();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -598,6 +600,69 @@ function toggleTrainingStep(id) {
   renderTrainingSteps();
 }
 
+const SAFETY_KIT_CATEGORIES = [
+  {
+    id: 'supplies',
+    title: 'Emergency Supplies',
+    items: ['Whistle to signal for help', 'Rain ponchos & thermal blankets', 'Copies of IDs & emergency contacts', 'Dust masks (N95) & multipurpose tape'],
+  },
+  {
+    id: 'firstaid',
+    title: 'First-Aid Kit',
+    items: ['Sterile bandages, gauze & adhesive tape', 'Antiseptic wipes & burn ointment', '7-day supply of prescription medicines', 'Scissors, tweezers & digital thermometer'],
+  },
+  {
+    id: 'water',
+    title: 'Drinking Water & Food',
+    items: ['3 liters of drinking water per person / day', 'Water purification tablets or portable filter', 'Non-perishable dry food & energy bars', 'Manual can opener & disposable cups'],
+  },
+  {
+    id: 'power',
+    title: 'Flashlights & Power',
+    items: ['LED flashlight with extra batteries', 'Fully charged power bank & cables', 'Battery-powered or hand-crank radio', 'Waterproof matches / lighter in sealed bag'],
+  },
+];
+
+let kitChecked = JSON.parse(localStorage.getItem('drillora_kit_checks') || '{}');
+
+function renderSafetyChecklist() {
+  const allKeys = SAFETY_KIT_CATEGORIES.flatMap((c) => c.items.map((_, i) => `${c.id}-${i}`));
+  const doneCount = allKeys.filter((k) => kitChecked[k]).length;
+  const pct = Math.round((doneCount / allKeys.length) * 100);
+  $('kit-progress-badge').textContent = `${pct}% Ready (${doneCount}/${allKeys.length})`;
+  $('kit-progress-fill').style.width = `${pct}%`;
+
+  $('kit-categories-grid').innerHTML = SAFETY_KIT_CATEGORIES.map((cat) => {
+    const catDone = cat.items.filter((_, i) => kitChecked[`${cat.id}-${i}`]).length;
+    return `
+    <div class="card">
+      <div class="card-header">
+        <h3>${escapeHtml(cat.title)}</h3>
+        <span class="badge ${catDone === cat.items.length ? 'badge-low' : 'badge-neutral'}">${catDone}/${cat.items.length}</span>
+      </div>
+      <div class="list-stack compact">
+        ${cat.items
+          .map((item, i) => {
+            const key = `${cat.id}-${i}`;
+            const checked = !!kitChecked[key];
+            return `
+          <label class="quake-check-item ${checked ? 'done' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleKitItem('${key}')" />
+            <span>${escapeHtml(item)}</span>
+          </label>`;
+          })
+          .join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleKitItem(key) {
+  kitChecked[key] = !kitChecked[key];
+  localStorage.setItem('drillora_kit_checks', JSON.stringify(kitChecked));
+  renderSafetyChecklist();
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -819,6 +884,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTrainingSteps();
     toast('Training progress reset');
   });
+  $('reset-kit-btn').addEventListener('click', () => {
+    kitChecked = {};
+    localStorage.setItem('drillora_kit_checks', JSON.stringify(kitChecked));
+    renderSafetyChecklist();
+    toast('Safety checklist reset');
+  });
 
   document.querySelectorAll('[data-qtab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -985,3 +1056,4 @@ window.toggleQuakeCheck = toggleQuakeCheck;
 window.updateDrillStatus = updateDrillStatus;
 window.deleteDrill = deleteDrill;
 window.toggleTrainingStep = toggleTrainingStep;
+window.toggleKitItem = toggleKitItem;
