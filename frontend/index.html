@@ -327,6 +327,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 19c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M12 3L4 10h16L12 3z"/></svg>
           <span>Flood Safety Guide</span>
         </button>
+        <button class="nav-item" data-view="quake-guide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2 12 6 12 9 4 13 20 16 12 22 12"/></svg>
+          <span>Earthquake Guide</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -621,6 +625,56 @@
             </div>
             <div id="flood-tips-after" class="list-stack compact"></div>
           </div>
+        </div>
+      </section>
+
+      <section id="view-quake-guide" class="view-section hidden">
+        <div class="section-actions">
+          <p class="muted">Master the life-saving <strong>Drop, Cover, and Hold On</strong> protocol and check off your readiness plan.</p>
+          <button type="button" class="btn btn-secondary" onclick="filterByCategory('earthquake')">View Earthquake Incidents</button>
+        </div>
+
+        <div class="cards-grid three-col" style="margin-bottom:18px">
+          <div class="card quake-step-card">
+            <div class="phase-svg-wrap quake-amber">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v5l-3 4"/><path d="M12 13l4 3"/><path d="M4 20h16"/></svg>
+            </div>
+            <span class="phase-step">Step 01</span>
+            <h3>DROP</h3>
+            <p class="muted">Immediately drop down onto your hands and knees before the shaking knocks you off your feet.</p>
+          </div>
+          <div class="card quake-step-card">
+            <div class="phase-svg-wrap quake-amber">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M5 10v10"/><path d="M19 10v10"/><circle cx="12" cy="14" r="2"/><path d="M9 19c1-1.5 5-1.5 6 0"/></svg>
+            </div>
+            <span class="phase-step">Step 02</span>
+            <h3>COVER</h3>
+            <p class="muted">Take cover under a sturdy desk or table, protecting your head and neck with your arms away from glass.</p>
+          </div>
+          <div class="card quake-step-card">
+            <div class="phase-svg-wrap quake-amber">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <span class="phase-step">Step 03</span>
+            <h3>HOLD ON</h3>
+            <p class="muted">Hold firmly to your shelter and stay in position until the shaking completely stops. Watch for aftershocks.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Interactive Earthquake Checklist</h3>
+            <span id="quake-progress-label" class="badge badge-warning">0% Ready</span>
+          </div>
+          <div class="progress-track" style="margin-bottom:16px">
+            <div id="quake-progress-fill" class="progress-fill warn" style="width:0%"></div>
+          </div>
+          <div class="quake-tabs">
+            <button type="button" class="auth-tab active" data-qtab="before">Before</button>
+            <button type="button" class="auth-tab" data-qtab="during">During</button>
+            <button type="button" class="auth-tab" data-qtab="after">After</button>
+          </div>
+          <div id="quake-checklist" class="list-stack compact"></div>
         </div>
       </section>
 

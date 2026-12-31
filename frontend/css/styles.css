@@ -1126,6 +1126,55 @@ input:focus, select:focus, textarea:focus {
   .flood-phases-grid { grid-template-columns: 1fr; }
 }
 
+/* Earthquake Safety Guide */
+.quake-step-card {
+  border-top: 4px solid #f59e0b;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phase-svg-wrap.quake-amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  margin-bottom: 4px;
+}
+
+.quake-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg);
+  padding: 5px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.quake-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.quake-check-item input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+.quake-check-item.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
 .list-stack {
   display: flex;
   flex-direction: column;

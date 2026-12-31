@@ -11,6 +11,7 @@ const VIEW_META = {
   incidents: { title: 'Incidents', subtitle: 'Report, track, filter, and dispatch emergency incidents' },
   categories: { title: 'Disaster Categories', subtitle: 'Colourful preparedness guides for major hazards' },
   'flood-guide': { title: 'Flood Safety Guide', subtitle: 'Before, During & After safety instructions backed by MongoDB' },
+  'quake-guide': { title: 'Earthquake Safety Guide', subtitle: 'Drop, Cover, Hold On & interactive readiness checklist' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
@@ -138,6 +139,7 @@ async function loadCurrentView() {
     else if (state.view === 'shelters') await loadShelters();
     else if (state.view === 'alerts') await loadAlerts();
     else if (state.view === 'flood-guide') await loadFloodGuide();
+    else if (state.view === 'quake-guide') renderQuakeGuide();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -442,6 +444,59 @@ async function deleteFloodTip(id) {
   }
 }
 
+const QUAKE_TASKS = {
+  before: [
+    'Secure heavy bookshelves, mirrors, and appliances to wall studs.',
+    'Identify a safe Drop-Cover-Hold spot under sturdy furniture in every room.',
+    'Prepare an emergency kit with water, whistle, shoes, and a flashlight by your bed.',
+    'Learn how to shut off your home gas, water, and electricity mains.',
+  ],
+  during: [
+    'Stay indoors until shaking stops — do not run outside during heavy tremors.',
+    'Drop, Cover, and Hold On under a sturdy desk or against an interior wall.',
+    'Never use elevators; stay away from windows, hanging lights, and glass.',
+    'If outdoors, move to an open area clear of buildings, trees, and power lines.',
+  ],
+  after: [
+    'Check yourself and others for injuries and provide basic first aid if trained.',
+    'Inspect for gas smells or damaged wiring; leave immediately if you smell gas.',
+    'Wear sturdy shoes to protect feet from broken glass and debris.',
+    'Stay alert for aftershocks and tune in to official emergency broadcasts.',
+  ],
+};
+
+let activeQuakeTab = 'before';
+let quakeChecked = JSON.parse(localStorage.getItem('drillora_quake_checks') || '{}');
+
+function renderQuakeGuide() {
+  const allKeys = Object.entries(QUAKE_TASKS).flatMap(([phase, items]) =>
+    items.map((_, idx) => `${phase}-${idx}`)
+  );
+  const doneCount = allKeys.filter((k) => quakeChecked[k]).length;
+  const pct = Math.round((doneCount / allKeys.length) * 100);
+  $('quake-progress-label').textContent = `${pct}% Ready (${doneCount}/${allKeys.length})`;
+  $('quake-progress-fill').style.width = `${pct}%`;
+
+  const items = QUAKE_TASKS[activeQuakeTab] || [];
+  $('quake-checklist').innerHTML = items
+    .map((text, idx) => {
+      const key = `${activeQuakeTab}-${idx}`;
+      const checked = !!quakeChecked[key];
+      return `
+      <label class="quake-check-item ${checked ? 'done' : ''}">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleQuakeCheck('${key}')" />
+        <span>${escapeHtml(text)}</span>
+      </label>`;
+    })
+    .join('');
+}
+
+function toggleQuakeCheck(key) {
+  quakeChecked[key] = !quakeChecked[key];
+  localStorage.setItem('drillora_quake_checks', JSON.stringify(quakeChecked));
+  renderQuakeGuide();
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -656,6 +711,15 @@ document.addEventListener('DOMContentLoaded', () => {
   $('open-shelter-btn').addEventListener('click', () => openModal('modal-shelter'));
   $('open-alert-btn').addEventListener('click', () => openModal('modal-alert'));
   $('open-tip-btn').addEventListener('click', () => openModal('modal-tip'));
+
+  document.querySelectorAll('[data-qtab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeQuakeTab = btn.dataset.qtab;
+      document.querySelectorAll('[data-qtab]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderQuakeGuide();
+    });
+  });
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => closeModal(btn.dataset.close));
   });
@@ -777,3 +841,4 @@ window.deleteIncident = deleteIncident;
 window.adjustOccupancy = adjustOccupancy;
 window.toggleAlert = toggleAlert;
 window.deleteFloodTip = deleteFloodTip;
+window.toggleQuakeCheck = toggleQuakeCheck;
