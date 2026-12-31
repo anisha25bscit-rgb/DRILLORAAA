@@ -1,0 +1,547 @@
+const state = {
+  token: localStorage.getItem('drillora_token') || '',
+  user: JSON.parse(localStorage.getItem('drillora_user') || 'null'),
+  view: 'dashboard',
+};
+
+const API_BASE = '/api';
+
+const VIEW_META = {
+  dashboard: { title: 'Overview', subtitle: 'Real-time disaster intelligence and relief operations' },
+  incidents: { title: 'Incidents', subtitle: 'Report, track, filter, and dispatch emergency incidents' },
+  shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
+  alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
+  guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
+};
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function toast(message, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  $('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && state.token && !path.startsWith('/auth/')) {
+      logout();
+    }
+    throw new Error(data.message || 'Request failed');
+  }
+  return data;
+}
+
+function setAuth(token, user) {
+  state.token = token;
+  state.user = user;
+  localStorage.setItem('drillora_token', token);
+  localStorage.setItem('drillora_user', JSON.stringify(user));
+  renderShell();
+}
+
+function logout() {
+  state.token = '';
+  state.user = null;
+  localStorage.removeItem('drillora_token');
+  localStorage.removeItem('drillora_user');
+  $('app-shell').classList.add('hidden');
+  $('auth-screen').classList.remove('hidden');
+}
+
+async function checkHealth() {
+  const pill = $('db-status-pill');
+  try {
+    const data = await fetch(`${API_BASE}/health`).then((r) => r.json());
+    const connected = data.database === 'connected';
+    pill.className = `db-pill ${connected ? 'connected' : 'disconnected'}`;
+    pill.querySelector('span:last-child').textContent = connected
+      ? 'MongoDB Connected'
+      : `DB: ${data.database}`;
+  } catch {
+    pill.className = 'db-pill disconnected';
+    pill.querySelector('span:last-child').textContent = 'API Offline';
+  }
+}
+
+function switchView(viewName) {
+  state.view = viewName;
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+  document.querySelectorAll('.view-section').forEach((sec) => {
+    sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+  });
+  const meta = VIEW_META[viewName] || VIEW_META.dashboard;
+  $('page-title').textContent = meta.title;
+  $('page-subtitle').textContent = meta.subtitle;
+  loadCurrentView();
+}
+
+async function loadCurrentView() {
+  if (!state.token) return;
+  try {
+    if (state.view === 'dashboard') await loadDashboard();
+    else if (state.view === 'incidents') await loadIncidents();
+    else if (state.view === 'shelters') await loadShelters();
+    else if (state.view === 'alerts') await loadAlerts();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function loadDashboard() {
+  const data = await api('/dashboard/stats');
+  const s = data.stats;
+
+  $('kpi-grid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Active Incidents</div>
+      <div class="kpi-value">${s.activeIncidents}</div>
+      <div class="kpi-meta">${s.criticalIncidents} critical • ${s.resolvedIncidents} resolved</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">People Affected</div>
+      <div class="kpi-value">${s.totalAffected.toLocaleString()}</div>
+      <div class="kpi-meta">Across ${s.totalIncidents} total reports</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Available Beds</div>
+      <div class="kpi-value">${s.availableBeds.toLocaleString()}</div>
+      <div class="kpi-meta">${s.openShelters} of ${s.totalShelters} facilities open</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Active Alerts</div>
+      <div class="kpi-value">${s.activeAlerts}</div>
+      <div class="kpi-meta">Live public advisories</div>
+    </div>
+  `;
+
+  const banner = $('top-alert-banner');
+  const criticalAlert = (data.activeAlertList || []).find((a) => a.severity === 'critical');
+  if (criticalAlert) {
+    banner.innerHTML = `<span><strong>${escapeHtml(criticalAlert.title)}:</strong> ${escapeHtml(criticalAlert.message)}</span><button class="btn btn-sm btn-secondary" onclick="switchView('alerts')">View Alerts</button>`;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  $('recent-incidents-list').innerHTML = data.recentIncidents.length
+    ? data.recentIncidents
+        .map(
+          (i) => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title">${escapeHtml(i.title)}</div>
+          <div class="badges">
+            <span class="badge badge-${i.severity}">${i.severity}</span>
+            <span class="badge badge-neutral">${i.status.replace('_', ' ')}</span>
+          </div>
+        </div>
+        <div class="muted">${escapeHtml(i.description)}</div>
+        <div class="item-meta">
+          <span>${escapeHtml(i.location)}</span>
+          <span>Type: ${escapeHtml(i.type)}</span>
+          <span>${formatDate(i.createdAt)}</span>
+        </div>
+      </div>`
+        )
+        .join('')
+    : '<div class="empty-state">No incidents reported yet. Click "+ Report Incident" to add one.</div>';
+
+  const total = Math.max(1, s.totalIncidents);
+  const colors = { critical: '#ef4444', high: '#f59e0b', medium: '#3b82f6', low: '#10b981' };
+  $('severity-chart').innerHTML = ['critical', 'high', 'medium', 'low']
+    .map((level) => {
+      const count = data.bySeverity[level] || 0;
+      const pct = Math.round((count / total) * 100);
+      return `
+      <div class="bar-row">
+        <span style="text-transform:capitalize;color:#cbd5e1">${level}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${colors[level]}"></div></div>
+        <strong style="text-align:right">${count}</strong>
+      </div>`;
+    })
+    .join('');
+
+  $('dashboard-alerts-list').innerHTML = data.activeAlertList.length
+    ? data.activeAlertList
+        .map(
+          (a) => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title">${escapeHtml(a.title)}</div>
+          <span class="badge badge-${a.severity}">${a.severity}</span>
+        </div>
+        <div class="muted">${escapeHtml(a.area)}</div>
+      </div>`
+        )
+        .join('')
+    : '<div class="empty-state">No active alerts.</div>';
+}
+
+async function loadIncidents() {
+  const params = new URLSearchParams();
+  const q = $('incident-search').value.trim();
+  if (q) params.set('q', q);
+  params.set('type', $('filter-type').value);
+  params.set('severity', $('filter-severity').value);
+  params.set('status', $('filter-status').value);
+
+  const data = await api(`/incidents?${params.toString()}`);
+  $('incidents-list').innerHTML = data.incidents.length
+    ? data.incidents
+        .map(
+          (i) => `
+      <div class="card">
+        <div class="item-top">
+          <div class="item-title">${escapeHtml(i.title)}</div>
+          <span class="badge badge-${i.severity}">${i.severity}</span>
+        </div>
+        <div class="muted" style="margin:6px 0">${escapeHtml(i.description)}</div>
+        <div class="item-meta">
+          <span><strong>Location:</strong> ${escapeHtml(i.location)}</span>
+          <span><strong>Type:</strong> ${escapeHtml(i.type)}</span>
+          <span><strong>Affected:</strong> ${i.peopleAffected || 0}</span>
+          <span><strong>By:</strong> ${escapeHtml(i.reporterName || 'Unknown')}</span>
+        </div>
+        <div class="card-actions">
+          <select class="btn-sm" style="width:auto" onchange="updateIncidentStatus('${i._id}', this.value)">
+            ${['reported', 'dispatched', 'in_progress', 'resolved']
+              .map((st) => `<option value="${st}" ${i.status === st ? 'selected' : ''}>${st.replace('_', ' ')}</option>`)
+              .join('')}
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="deleteIncident('${i._id}')">Delete</button>
+        </div>
+      </div>`
+        )
+        .join('')
+    : '<div class="card empty-state" style="grid-column:1/-1">No incidents match your filters.</div>';
+}
+
+async function updateIncidentStatus(id, status) {
+  try {
+    await api(`/incidents/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    toast('Incident status updated');
+    if (state.view === 'dashboard') loadDashboard();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function deleteIncident(id) {
+  if (!confirm('Delete this incident report?')) return;
+  try {
+    await api(`/incidents/${id}`, { method: 'DELETE' });
+    toast('Incident deleted');
+    loadIncidents();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function loadShelters() {
+  const data = await api('/shelters');
+  $('shelters-grid').innerHTML = data.shelters.length
+    ? data.shelters
+        .map((s) => {
+          const pct = s.capacity ? Math.min(100, Math.round((s.occupancy / s.capacity) * 100)) : 0;
+          const barClass = pct >= 95 ? 'danger' : pct >= 80 ? 'warn' : '';
+          return `
+      <div class="card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escapeHtml(s.name)}</div>
+            <div class="muted" style="font-size:0.8rem">${escapeHtml(s.type.replace('_', ' '))}</div>
+          </div>
+          <span class="badge badge-${s.status}">${s.status.replace('_', ' ')}</span>
+        </div>
+        <div class="muted" style="margin-top:6px">${escapeHtml(s.address)}</div>
+        <div class="progress-track"><div class="progress-fill ${barClass}" style="width:${pct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:#cbd5e1">
+          <span>Occupancy: <strong>${s.occupancy} / ${s.capacity}</strong></span>
+          <span>${pct}% full</span>
+        </div>
+        <div class="item-meta">
+          <span>${escapeHtml(s.contactPhone || 'No phone')}</span>
+        </div>
+        <div class="badges" style="margin-top:10px">
+          ${(s.amenities || []).map((a) => `<span class="badge badge-neutral">${escapeHtml(a)}</span>`).join('')}
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-sm btn-secondary" onclick="adjustOccupancy('${s._id}', ${s.occupancy - 10})">-10</button>
+          <button class="btn btn-sm btn-secondary" onclick="adjustOccupancy('${s._id}', ${s.occupancy + 10})">+10</button>
+        </div>
+      </div>`;
+        })
+        .join('')
+    : '<div class="card empty-state" style="grid-column:1/-1">No shelters added yet.</div>';
+}
+
+async function adjustOccupancy(id, occupancy) {
+  try {
+    await api(`/shelters/${id}`, { method: 'PATCH', body: JSON.stringify({ occupancy: Math.max(0, occupancy) }) });
+    toast('Shelter occupancy updated');
+    loadShelters();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function loadAlerts() {
+  const data = await api('/alerts');
+  $('alerts-list').innerHTML = data.alerts.length
+    ? data.alerts
+        .map(
+          (a) => `
+      <div class="card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escapeHtml(a.title)}</div>
+            <div class="muted" style="margin-top:4px">${escapeHtml(a.message)}</div>
+          </div>
+          <div class="badges">
+            <span class="badge badge-${a.severity}">${a.severity}</span>
+            <span class="badge ${a.active ? 'badge-critical' : 'badge-neutral'}">${a.active ? 'Active' : 'Resolved'}</span>
+          </div>
+        </div>
+        <div class="item-meta">
+          <span><strong>Area:</strong> ${escapeHtml(a.area)}</span>
+          <span><strong>Issued by:</strong> ${escapeHtml(a.issuerName || 'Command')}</span>
+          <span>${formatDate(a.createdAt)}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-sm btn-secondary" onclick="toggleAlert('${a._id}')">
+            ${a.active ? 'Mark Resolved' : 'Reactivate'}
+          </button>
+        </div>
+      </div>`
+        )
+        .join('')
+    : '<div class="card empty-state">No alerts issued yet.</div>';
+}
+
+async function toggleAlert(id) {
+  try {
+    await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
+    toast('Alert status updated');
+    loadAlerts();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+function renderShell() {
+  $('auth-screen').classList.add('hidden');
+  $('app-shell').classList.remove('hidden');
+  if (state.user) {
+    $('user-name').textContent = state.user.name;
+    $('user-role').textContent = state.user.role;
+    $('user-avatar').textContent = (state.user.name || 'U').charAt(0).toUpperCase();
+  }
+  checkHealth();
+  switchView(state.view);
+}
+
+// Modal helpers
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModal(id) { $(id).classList.add('hidden'); }
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+  // Auth tabs
+  document.querySelectorAll('.auth-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.auth-tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      const isLogin = tab.dataset.tab === 'login';
+      $('login-form').classList.toggle('hidden', !isLogin);
+      $('register-form').classList.toggle('hidden', isLogin);
+      $('auth-error').classList.add('hidden');
+    });
+  });
+
+  $('fill-demo').addEventListener('click', () => {
+    $('login-email').value = 'demo@drillora.org';
+    $('login-password').value = 'password123';
+  });
+
+  // Login
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('auth-error').classList.add('hidden');
+    try {
+      const data = await api('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: $('login-email').value,
+          password: $('login-password').value,
+        }),
+      });
+      setAuth(data.token, data.user);
+      toast(`Welcome back, ${data.user.name}!`);
+    } catch (err) {
+      $('auth-error').textContent = err.message;
+      $('auth-error').classList.remove('hidden');
+    }
+  });
+
+  // Register
+  $('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('auth-error').classList.add('hidden');
+    try {
+      const data = await api('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: $('reg-name').value,
+          email: $('reg-email').value,
+          role: $('reg-role').value,
+          phone: $('reg-phone').value,
+          location: $('reg-location').value,
+          password: $('reg-password').value,
+        }),
+      });
+      setAuth(data.token, data.user);
+      toast('Account created successfully!');
+    } catch (err) {
+      $('auth-error').textContent = err.message;
+      $('auth-error').classList.remove('hidden');
+    }
+  });
+
+  // Navigation
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+  document.querySelectorAll('[data-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.goto));
+  });
+
+  $('logout-btn').addEventListener('click', logout);
+  $('refresh-btn').addEventListener('click', () => {
+    checkHealth();
+    loadCurrentView();
+    toast('Data refreshed');
+  });
+
+  // Modals
+  $('open-report-btn').addEventListener('click', () => openModal('modal-incident'));
+  $('open-shelter-btn').addEventListener('click', () => openModal('modal-shelter'));
+  $('open-alert-btn').addEventListener('click', () => openModal('modal-alert'));
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+
+  // Filters
+  ['incident-search', 'filter-type', 'filter-severity', 'filter-status'].forEach((id) => {
+    $(id).addEventListener(id === 'incident-search' ? 'input' : 'change', () => loadIncidents());
+  });
+
+  // Create Incident
+  $('incident-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/incidents', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: $('inc-title').value,
+          type: $('inc-type').value,
+          severity: $('inc-severity').value,
+          location: $('inc-location').value,
+          peopleAffected: Number($('inc-affected').value) || 0,
+          description: $('inc-desc').value,
+        }),
+      });
+      e.target.reset();
+      closeModal('modal-incident');
+      toast('Incident reported successfully');
+      loadCurrentView();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  // Create Shelter
+  $('shelter-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/shelters', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: $('sh-name').value,
+          type: $('sh-type').value,
+          address: $('sh-address').value,
+          capacity: Number($('sh-capacity').value),
+          occupancy: Number($('sh-occupancy').value) || 0,
+          contactPhone: $('sh-phone').value,
+          amenities: $('sh-amenities').value,
+        }),
+      });
+      e.target.reset();
+      closeModal('modal-shelter');
+      toast('Shelter added successfully');
+      loadShelters();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  // Create Alert
+  $('alert-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await api('/alerts', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: $('al-title').value,
+          severity: $('al-severity').value,
+          area: $('al-area').value,
+          message: $('al-message').value,
+        }),
+      });
+      e.target.reset();
+      closeModal('modal-alert');
+      toast('Alert broadcasted');
+      loadAlerts();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  // Boot
+  if (state.token && state.user) {
+    renderShell();
+  }
+});
+
+window.switchView = switchView;
+window.updateIncidentStatus = updateIncidentStatus;
+window.deleteIncident = deleteIncident;
+window.adjustOccupancy = adjustOccupancy;
+window.toggleAlert = toggleAlert;
