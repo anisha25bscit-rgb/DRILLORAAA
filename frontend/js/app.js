@@ -464,27 +464,79 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Toggle registration password visibility
+  $('toggle-reg-password').addEventListener('click', () => {
+    const pwd = $('reg-password');
+    const showing = pwd.type === 'text';
+    pwd.type = showing ? 'password' : 'text';
+    $('toggle-reg-password').setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  });
+
+  const nameCheck = (v) => (!v ? 'Full name is required.' : v.length < 2 ? 'Name must be at least 2 characters.' : '');
+  const phoneCheck = (v) => (!v ? 'Phone number is required.' : !/^[+\d\s()-]{7,20}$/.test(v) ? 'Enter a valid phone number.' : '');
+  const confirmCheck = (v) => (!v ? 'Please confirm your password.' : v !== $('reg-password').value ? 'Passwords do not match.' : '');
+
+  const updateStrength = (v) => {
+    const fill = $('reg-strength-fill');
+    let score = 0;
+    if (v.length >= 6) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'];
+    fill.style.width = `${score * 25}%`;
+    fill.style.background = colors[Math.max(0, score - 1)] || 'transparent';
+  };
+
+  $('reg-name').addEventListener('input', () => validateLoginField('reg-name', 'reg-name-error', nameCheck));
+  $('reg-email').addEventListener('input', () => validateLoginField('reg-email', 'reg-email-error', emailCheck));
+  $('reg-phone').addEventListener('input', () => validateLoginField('reg-phone', 'reg-phone-error', phoneCheck));
+  $('reg-password').addEventListener('input', () => {
+    updateStrength($('reg-password').value);
+    validateLoginField('reg-password', 'reg-password-error', passwordCheck);
+    if ($('reg-confirm-password').value) {
+      validateLoginField('reg-confirm-password', 'reg-confirm-error', confirmCheck);
+    }
+  });
+  $('reg-confirm-password').addEventListener('input', () => validateLoginField('reg-confirm-password', 'reg-confirm-error', confirmCheck));
+
   // Register
   $('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('auth-error').classList.add('hidden');
+
+    const okName = validateLoginField('reg-name', 'reg-name-error', nameCheck);
+    const okEmail = validateLoginField('reg-email', 'reg-email-error', emailCheck);
+    const okPhone = validateLoginField('reg-phone', 'reg-phone-error', phoneCheck);
+    const okPwd = validateLoginField('reg-password', 'reg-password-error', passwordCheck);
+    const okConfirm = validateLoginField('reg-confirm-password', 'reg-confirm-error', confirmCheck);
+    if (!okName || !okEmail || !okPhone || !okPwd || !okConfirm) return;
+
+    const btn = $('reg-submit-btn');
+    const label = btn.querySelector('span');
+    btn.disabled = true;
+    label.textContent = 'Creating account...';
+
     try {
       const data = await api('/auth/register', {
         method: 'POST',
         body: JSON.stringify({
-          name: $('reg-name').value,
-          email: $('reg-email').value,
+          name: $('reg-name').value.trim(),
+          email: $('reg-email').value.trim(),
           role: $('reg-role').value,
-          phone: $('reg-phone').value,
-          location: $('reg-location').value,
+          phone: $('reg-phone').value.trim(),
+          location: $('reg-location').value.trim(),
           password: $('reg-password').value,
         }),
       });
-      setAuth(data.token, data.user);
+      setAuth(data.token, data.user, true);
       toast('Account created successfully!');
     } catch (err) {
       $('auth-error').textContent = err.message;
       $('auth-error').classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      label.textContent = 'Create Account';
     }
   });
 
