@@ -13,6 +13,7 @@ const VIEW_META = {
   'flood-guide': { title: 'Flood Safety Guide', subtitle: 'Before, During & After safety instructions backed by MongoDB' },
   'quake-guide': { title: 'Earthquake Safety Guide', subtitle: 'Drop, Cover, Hold On & interactive readiness checklist' },
   'fire-guide': { title: 'Fire Safety Guide', subtitle: 'Prevention tips, P.A.S.S. method & evacuation procedures' },
+  'cyclone-guide': { title: 'Cyclone Safety Guide', subtitle: 'Warning signs, alert stages & coastal evacuation guidelines' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },

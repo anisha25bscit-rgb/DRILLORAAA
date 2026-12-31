@@ -335,6 +335,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3.5 2-5-1 1-1.5 2-1.5 3.5C8.5 7 10.5 4.5 12 2z"/></svg>
           <span>Fire Safety Guide</span>
         </button>
+        <button class="nav-item" data-view="cyclone-guide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+          <span>Cyclone Guide</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -737,6 +741,57 @@
               <li>Call <strong>101</strong> (Fire &amp; Rescue) or <strong>112</strong> immediately.</li>
               <li>Meet at the designated outdoor assembly point.</li>
               <li>Never re-enter the building until cleared by firefighters.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-cyclone-guide" class="view-section hidden">
+        <div class="section-actions">
+          <p class="muted">Stay ahead of severe storms with warning signs, preparation steps, and safe evacuation guidelines.</p>
+          <button type="button" class="btn btn-secondary" onclick="filterByCategory('cyclone')">View Cyclone Incidents</button>
+        </div>
+
+        <div class="cyclone-hero-card">
+          <div class="cyclone-hero-icon" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+          </div>
+          <div class="cyclone-hero-text">
+            <h3>Cyclone Alert Stages</h3>
+            <div class="badges" style="margin-top:6px">
+              <span class="badge badge-info">Yellow — Cyclone Watch (48h)</span>
+              <span class="badge badge-warning">Orange — Cyclone Warning (24h)</span>
+              <span class="badge badge-critical">Red — Landfall Alert (12h)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards-grid three-col" style="margin-top:18px">
+          <div class="card cyclone-card">
+            <h3>Warning Signs</h3>
+            <ul class="checklist" style="margin-top:0">
+              <li>Sudden drop in air pressure and darkening horizon.</li>
+              <li>Rapidly strengthening coastal winds and heavy swells.</li>
+              <li>Persistent heavy rain bands and unusual sea surge.</li>
+              <li>Official coastal warnings issued on radio, TV, or Drillora alerts.</li>
+            </ul>
+          </div>
+          <div class="card cyclone-card">
+            <h3>Preparation Steps</h3>
+            <ul class="checklist" style="margin-top:0">
+              <li>Secure loose roofs, doors, windows, and outdoor items.</li>
+              <li>Charge phones and power banks; keep a battery radio handy.</li>
+              <li>Store at least 3 days of clean water and dry food.</li>
+              <li>Park vehicles away from large trees and utility poles.</li>
+            </ul>
+          </div>
+          <div class="card cyclone-card">
+            <h3>Evacuation Guidelines</h3>
+            <ul class="checklist" style="margin-top:0">
+              <li>Leave low-lying coastal areas immediately when ordered.</li>
+              <li>Take your go-bag, IDs, medications, and emergency contacts.</li>
+              <li>Stay inside designated shelters even during the calm eye.</li>
+              <li>Wait for official all-clear before returning home.</li>
             </ul>
           </div>
         </div>
