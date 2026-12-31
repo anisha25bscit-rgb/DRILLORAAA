@@ -20,7 +20,7 @@ const VIEW_META = {
   activity: { title: 'Activity Tracker', subtitle: 'Upcoming, ongoing, and completed drills with history' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
-  guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
+  guide: { title: 'Emergency Contacts', subtitle: 'Clickable phone numbers for ambulance, police, fire & hospitals' },
 };
 
 const $ = (id) => document.getElementById(id);
