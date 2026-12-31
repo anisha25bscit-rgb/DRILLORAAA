@@ -369,6 +369,16 @@
       <!-- Views -->
       <section id="view-dashboard" class="view-section">
         <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- Interactive Disaster Categories -->
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-header">
+            <h3>Disaster Categories</h3>
+            <span class="muted" style="font-size:0.8rem">Click a category to filter incidents</span>
+          </div>
+          <div id="category-grid" class="category-grid"></div>
+        </div>
+
         <div class="dashboard-grid">
           <div class="card">
             <div class="card-header">
@@ -388,6 +398,39 @@
               <button class="link-btn" data-goto="alerts">Manage →</button>
             </div>
             <div id="dashboard-alerts-list" class="list-stack compact"></div>
+          </div>
+        </div>
+
+        <!-- Drills, Safety Tips & Emergency Contacts -->
+        <div class="cards-grid three-col" style="margin-top:18px">
+          <div class="card">
+            <div class="card-header">
+              <h3>Upcoming Drills</h3>
+            </div>
+            <div id="upcoming-drills-list" class="list-stack compact"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Quick Safety Tips</h3>
+            </div>
+            <ul class="checklist" style="margin-top:0">
+              <li>Keep a 72-hour go-bag with water, torch, and medicines.</li>
+              <li>Save family emergency numbers both offline and on paper.</li>
+              <li>Follow official alerts and avoid flooded or damaged roads.</li>
+              <li>During earthquakes: Drop, Cover, and Hold On.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Emergency Contacts</h3>
+              <button class="link-btn" data-goto="guide">Full guide →</button>
+            </div>
+            <div class="helpline-list" style="margin-top:0">
+              <div class="helpline-item"><span>National Emergency</span><strong>112</strong></div>
+              <div class="helpline-item"><span>Fire &amp; Rescue</span><strong>101</strong></div>
+              <div class="helpline-item"><span>Ambulance</span><strong>108</strong></div>
+              <div class="helpline-item"><span>NDMA Disaster</span><strong>1078</strong></div>
+            </div>
           </div>
         </div>
       </section>

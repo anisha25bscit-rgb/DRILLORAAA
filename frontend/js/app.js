@@ -149,6 +149,8 @@ async function loadDashboard() {
       <div class="kpi-label">Active Incidents</div>
       <div class="kpi-value">${s.activeIncidents}</div>
       <div class="kpi-meta">${s.criticalIncidents} critical • ${s.resolvedIncidents} resolved</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${s.resolutionRate ?? 0}%"></div></div>
+      <div class="kpi-meta">${s.resolutionRate ?? 0}% resolution rate</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">People Affected</div>
@@ -156,9 +158,10 @@ async function loadDashboard() {
       <div class="kpi-meta">Across ${s.totalIncidents} total reports</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Available Beds</div>
-      <div class="kpi-value">${s.availableBeds.toLocaleString()}</div>
-      <div class="kpi-meta">${s.openShelters} of ${s.totalShelters} facilities open</div>
+      <div class="kpi-label">Shelter Utilization</div>
+      <div class="kpi-value">${s.shelterUtilization ?? 0}%</div>
+      <div class="progress-track"><div class="progress-fill ${(s.shelterUtilization ?? 0) >= 85 ? 'danger' : (s.shelterUtilization ?? 0) >= 70 ? 'warn' : ''}" style="width:${Math.min(100, s.shelterUtilization ?? 0)}%"></div></div>
+      <div class="kpi-meta">${s.availableBeds.toLocaleString()} beds open • ${s.openShelters}/${s.totalShelters} open</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Active Alerts</div>
@@ -166,6 +169,35 @@ async function loadDashboard() {
       <div class="kpi-meta">Live public advisories</div>
     </div>
   `;
+
+  // Disaster Categories (connected to backend byType counts)
+  const categories = ['flood', 'fire', 'earthquake', 'cyclone', 'landslide', 'medical'];
+  $('category-grid').innerHTML = categories
+    .map(
+      (cat) => `
+      <button type="button" class="category-tile" onclick="filterByCategory('${cat}')">
+        <span>${cat}</span>
+        <strong>${(data.byType && data.byType[cat]) || 0}</strong>
+      </button>`
+    )
+    .join('');
+
+  // Upcoming Drills (from backend)
+  $('upcoming-drills-list').innerHTML = (data.upcomingDrills || []).length
+    ? data.upcomingDrills
+        .map(
+          (d) => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title" style="font-size:0.88rem">${escapeHtml(d.title)}</div>
+          <span class="badge badge-info">${escapeHtml(d.status)}</span>
+        </div>
+        <div class="muted" style="font-size:0.8rem">${escapeHtml(d.date)}</div>
+        <div class="muted" style="font-size:0.78rem">${escapeHtml(d.location)}</div>
+      </div>`
+        )
+        .join('')
+    : '<div class="empty-state">No upcoming drills scheduled.</div>';
 
   const banner = $('top-alert-banner');
   const criticalAlert = (data.activeAlertList || []).find((a) => a.severity === 'critical');
@@ -670,7 +702,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+function filterByCategory(type) {
+  $('filter-type').value = type;
+  switchView('incidents');
+}
+
 window.switchView = switchView;
+window.filterByCategory = filterByCategory;
 window.updateIncidentStatus = updateIncidentStatus;
 window.deleteIncident = deleteIncident;
 window.adjustOccupancy = adjustOccupancy;
