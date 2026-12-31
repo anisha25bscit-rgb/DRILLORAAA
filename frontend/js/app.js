@@ -15,6 +15,7 @@ const VIEW_META = {
   'fire-guide': { title: 'Fire Safety Guide', subtitle: 'Prevention tips, P.A.S.S. method & evacuation procedures' },
   'cyclone-guide': { title: 'Cyclone Safety Guide', subtitle: 'Warning signs, alert stages & coastal evacuation guidelines' },
   drills: { title: 'Disaster Drill Planner', subtitle: 'Schedule mock drills, locations, dates & participants' },
+  training: { title: 'Drill Instructions', subtitle: 'Step-by-step interactive training with progress tracking' },
   shelters: { title: 'Shelters & Relief', subtitle: 'Monitor emergency shelters, hospitals, and supply hubs' },
   alerts: { title: 'Public Alerts', subtitle: 'Issue and manage live safety warnings and advisories' },
   guide: { title: 'Helplines & Guide', subtitle: 'Quick-dial emergency numbers and preparedness checklists' },
@@ -144,6 +145,7 @@ async function loadCurrentView() {
     else if (state.view === 'flood-guide') await loadFloodGuide();
     else if (state.view === 'quake-guide') renderQuakeGuide();
     else if (state.view === 'drills') await loadDrills();
+    else if (state.view === 'training') renderTrainingSteps();
   } catch (err) {
     toast(err.message, 'error');
   }
@@ -558,6 +560,44 @@ async function deleteDrill(id) {
   }
 }
 
+const TRAINING_STEPS = [
+  { id: 'step-1', title: 'Sound the Alarm & Alert Others', detail: 'Activate the nearest manual alarm or notify your group calmly. Avoid panic and ensure everyone stops what they are doing.' },
+  { id: 'step-2', title: 'Grab Your Emergency Go-Bag', detail: 'If immediately reachable and safe, take your IDs, phone, flashlight, water, and essential medications. Do not delay evacuation for belongings.' },
+  { id: 'step-3', title: 'Follow the Primary Escape Route', detail: 'Stay low if smoke is present, use stairs instead of elevators, and move briskly toward the nearest marked exit.' },
+  { id: 'step-4', title: 'Assemble & Perform Headcount', detail: 'Gather at the designated outdoor assembly point well clear of buildings and report any missing persons to the drill coordinator.' },
+  { id: 'step-5', title: 'Wait for All-Clear & Debrief', detail: 'Do not re-enter the structure until authorized. Review response time and note improvements for the next scheduled drill.' },
+];
+
+let trainingDone = JSON.parse(localStorage.getItem('drillora_training_done') || '{}');
+
+function renderTrainingSteps() {
+  const doneCount = TRAINING_STEPS.filter((s) => trainingDone[s.id]).length;
+  const pct = Math.round((doneCount / TRAINING_STEPS.length) * 100);
+  $('training-progress-badge').textContent = `${doneCount} / ${TRAINING_STEPS.length} Completed (${pct}%)`;
+  $('training-progress-fill').style.width = `${pct}%`;
+
+  $('training-steps-list').innerHTML = TRAINING_STEPS.map((s, idx) => {
+    const done = !!trainingDone[s.id];
+    return `
+    <div class="card training-card ${done ? 'completed' : ''}">
+      <div class="training-num">${done ? '✓' : `0${idx + 1}`}</div>
+      <div>
+        <div class="item-title">${escapeHtml(s.title)}</div>
+        <p class="muted" style="margin-top:4px;font-size:0.88rem">${escapeHtml(s.detail)}</p>
+      </div>
+      <button type="button" class="btn btn-sm ${done ? 'btn-secondary' : 'btn-primary'}" onclick="toggleTrainingStep('${s.id}')">
+        ${done ? 'Completed ✓' : 'Mark Complete'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function toggleTrainingStep(id) {
+  trainingDone[id] = !trainingDone[id];
+  localStorage.setItem('drillora_training_done', JSON.stringify(trainingDone));
+  renderTrainingSteps();
+}
+
 async function toggleAlert(id) {
   try {
     await api(`/alerts/${id}/toggle`, { method: 'PATCH' });
@@ -773,6 +813,12 @@ document.addEventListener('DOMContentLoaded', () => {
   $('open-alert-btn').addEventListener('click', () => openModal('modal-alert'));
   $('open-tip-btn').addEventListener('click', () => openModal('modal-tip'));
   $('open-drill-btn').addEventListener('click', () => openModal('modal-drill'));
+  $('reset-training-btn').addEventListener('click', () => {
+    trainingDone = {};
+    localStorage.setItem('drillora_training_done', JSON.stringify(trainingDone));
+    renderTrainingSteps();
+    toast('Training progress reset');
+  });
 
   document.querySelectorAll('[data-qtab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -938,3 +984,4 @@ window.deleteFloodTip = deleteFloodTip;
 window.toggleQuakeCheck = toggleQuakeCheck;
 window.updateDrillStatus = updateDrillStatus;
 window.deleteDrill = deleteDrill;
+window.toggleTrainingStep = toggleTrainingStep;

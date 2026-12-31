@@ -343,6 +343,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span>Drill Planner</span>
         </button>
+        <button class="nav-item" data-view="training">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Drill Instructions</span>
+        </button>
         <button class="nav-item" data-view="shelters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21V12h6v9"/></svg>
           <span>Shelters & Relief</span>
@@ -807,6 +811,25 @@
           <button class="btn btn-primary" id="open-drill-btn">+ Schedule Drill</button>
         </div>
         <div id="drills-grid" class="cards-grid"></div>
+      </section>
+
+      <section id="view-training" class="view-section hidden">
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-header">
+            <div>
+              <h3>Your Drill Training Progress</h3>
+              <p class="muted" style="font-size:0.84rem">Complete each step-by-step exercise to earn full readiness.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span id="training-progress-badge" class="badge badge-info">0 / 5 Completed</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="reset-training-btn">Reset</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="training-progress-fill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div id="training-steps-list" class="list-stack"></div>
       </section>
 
       <section id="view-shelters" class="view-section hidden">

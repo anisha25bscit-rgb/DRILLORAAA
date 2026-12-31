@@ -1259,6 +1259,44 @@ input:focus, select:focus, textarea:focus {
   border-top: 4px solid #10b981;
 }
 
+/* Drill Instructions / Training */
+.training-card {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.training-card.completed {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), var(--surface) 45%);
+}
+
+.training-num {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.training-card.completed .training-num {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #34d399;
+}
+
+@media (max-width: 720px) {
+  .training-card { grid-template-columns: 1fr; }
+}
+
 .list-stack {
   display: flex;
   flex-direction: column;
